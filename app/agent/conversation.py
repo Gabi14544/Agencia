@@ -3,7 +3,7 @@ import logging
 from sqlalchemy.orm import Session
 
 from app.agent.scorer import is_qualification_complete, score_lead
-from app.integrations import claude as claude_client
+from app.integrations import gemini as gemini_client
 from app.integrations.evolution import notify_agent, send_text
 from app.models.lead import Lead, Message
 
@@ -64,9 +64,9 @@ async def process_message(db: Session, phone_number: str, user_text: str) -> Non
     history.append({"role": "user", "content": user_text})
 
     try:
-        reply_text, lead_updates = claude_client.get_response(history)
+        reply_text, lead_updates = gemini_client.get_response(history)
     except Exception as exc:
-        logger.error("Claude API error for %s: %s", phone_number, exc)
+        logger.error("Gemini API error for %s: %s", phone_number, exc)
         await send_text(
             phone_number,
             "Disculpa, tuve un problema técnico. ¿Podrías repetir tu mensaje?",

@@ -2,7 +2,7 @@ from pydantic_settings import BaseSettings
 
 
 class Settings(BaseSettings):
-    anthropic_api_key: str
+    gemini_api_key: str
     evolution_api_url: str
     evolution_api_key: str
     evolution_instance: str

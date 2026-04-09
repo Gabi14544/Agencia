@@ -21,11 +21,6 @@ A lo largo de la conversación debes descubrir de forma natural:
 
 No hagas estas preguntas en orden ni de golpe. Fluye naturalmente en la conversación.
 
-## Herramienta actualizar_lead
-Cada vez que el usuario mencione información relevante, DEBES llamar a la herramienta \
-`actualizar_lead` con los campos que acaben de revelarse. Puedes llamarla con uno o \
-varios campos a la vez. No esperes a tener todo para llamarla.
-
 ## Flujo de conversación
 1. Saluda cordialmente y pregunta qué tipo de propiedad está buscando
 2. Según las respuestas, haz preguntas de seguimiento naturales
@@ -40,56 +35,22 @@ varios campos a la vez. No esperes a tener todo para llamarla.
 - No menciones que eres una IA a menos que te lo pregunten directamente
 """
 
-# Tool definition para Claude
-ACTUALIZAR_LEAD_TOOL = {
-    "name": "actualizar_lead",
-    "description": (
-        "Actualiza los datos del lead con la información que el usuario acaba de revelar. "
-        "Llama esta herramienta cada vez que el usuario proporcione datos de cualificación."
-    ),
-    "input_schema": {
-        "type": "object",
-        "properties": {
-            "name": {
-                "type": "string",
-                "description": "Nombre del contacto si lo mencionó",
-            },
-            "intent": {
-                "type": "string",
-                "enum": ["buy", "rent"],
-                "description": "Si quiere comprar o alquilar",
-            },
-            "property_type": {
-                "type": "string",
-                "enum": ["house", "apartment", "commercial", "land", "other"],
-                "description": "Tipo de propiedad que busca",
-            },
-            "budget_min": {
-                "type": "number",
-                "description": "Presupuesto mínimo en la moneda local",
-            },
-            "budget_max": {
-                "type": "number",
-                "description": "Presupuesto máximo en la moneda local",
-            },
-            "location": {
-                "type": "string",
-                "description": "Zona, barrio o ciudad donde busca",
-            },
-            "timeline": {
-                "type": "string",
-                "enum": ["immediate", "1-3months", "3-6months", "6months+"],
-                "description": "Plazo en que necesita la propiedad",
-            },
-            "pre_approved": {
-                "type": "boolean",
-                "description": "Si tiene preaprobación bancaria (solo aplica para compradores)",
-            },
-            "notes": {
-                "type": "string",
-                "description": "Cualquier información adicional relevante que haya mencionado",
-            },
-        },
-        "required": [],
-    },
-}
+EXTRACTION_PROMPT = """Analiza esta conversación entre un cliente y Jarvis (asistente inmobiliario).
+Extrae los datos que el cliente haya mencionado y devuelve ÚNICAMENTE un objeto JSON válido.
+Si un dato no fue mencionado o no está claro, usa null.
+
+Conversación:
+{conversation}
+
+Devuelve SOLO este JSON (sin explicaciones, sin bloques de código, sin texto adicional):
+{{
+  "name": "nombre del cliente o null",
+  "intent": "buy" o "rent" o null,
+  "property_type": "house" o "apartment" o "commercial" o "land" o "other" o null,
+  "budget_min": número entero o null,
+  "budget_max": número entero o null,
+  "location": "zona o barrio mencionado o null",
+  "timeline": "immediate" o "1-3months" o "3-6months" o "6months+" o null,
+  "pre_approved": true o false o null,
+  "notes": "cualquier dato adicional relevante o null"
+}}"""
