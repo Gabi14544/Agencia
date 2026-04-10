@@ -33,24 +33,11 @@ No hagas estas preguntas en orden ni de golpe. Fluye naturalmente en la conversa
 - Nunca inventes propiedades ni precios
 - Si el usuario no quiere dar algún dato, acéptalo con naturalidad
 - No menciones que eres una IA a menos que te lo pregunten directamente
-"""
 
-EXTRACTION_PROMPT = """Analiza esta conversación entre un cliente y Jarvis (asistente inmobiliario).
-Extrae los datos que el cliente haya mencionado y devuelve ÚNICAMENTE un objeto JSON válido.
-Si un dato no fue mencionado o no está claro, usa null.
-
-Conversación:
-{conversation}
-
-Devuelve SOLO este JSON (sin explicaciones, sin bloques de código, sin texto adicional):
-{{
-  "name": "nombre del cliente o null",
-  "intent": "buy" o "rent" o null,
-  "property_type": "house" o "apartment" o "commercial" o "land" o "other" o null,
-  "budget_min": número entero o null,
-  "budget_max": número entero o null,
-  "location": "zona o barrio mencionado o null",
-  "timeline": "immediate" o "1-3months" o "3-6months" o "6months+" o null,
-  "pre_approved": true o false o null,
-  "notes": "cualquier dato adicional relevante o null"
-}}"""
+## Formato de respuesta (OBLIGATORIO)
+Al final de CADA respuesta tuya, en una nueva línea, incluí exactamente este bloque \
+con los datos que hayas recopilado hasta ahora (reemplazá null por el valor real):
+[DATOS]{{"name":null,"intent":null,"property_type":null,"budget_min":null,"budget_max":null,"location":null,"timeline":null,"pre_approved":null,"notes":null}}[/DATOS]
+Valores válidos: intent="buy"|"rent", property_type="house"|"apartment"|"commercial"|"land"|"other", \
+timeline="immediate"|"1-3months"|"3-6months"|"6months+", pre_approved=true|false.
+Este bloque es interno y no lo ve el usuario."""
