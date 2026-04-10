@@ -1,53 +1,36 @@
-import json
 import logging
 import re
 
-import google.generativeai as genai
+from google import genai
+from google.genai import types
 
 from app.agent.prompts import SYSTEM_PROMPT
 from app.config import settings
 
 logger = logging.getLogger(__name__)
 
-genai.configure(api_key=settings.gemini_api_key)
-
-_model = genai.GenerativeModel(
-    model_name="gemini-1.5-flash",
-    system_instruction=SYSTEM_PROMPT,
-)
+_client = genai.Client(api_key=settings.gemini_api_key)
+_MODEL = "gemini-2.5-flash-preview-04-17"
 
 
-def _to_gemini_history(conversation_history: list[dict]) -> tuple[list[dict], str]:
-    """
-    Splits conversation history into:
-    - gemini_history: all messages except the last (for start_chat)
-    - last_user_message: the current message to send
-
-    Also converts role "assistant" → "model" (Gemini's naming).
-    """
-    if not conversation_history:
-        return [], ""
-
-    prior = conversation_history[:-1]
-    last_msg = conversation_history[-1]["content"]
-
-    gemini_history = []
-    for msg in prior:
+def _build_contents(conversation_history: list[dict]) -> list:
+    """Convert internal history format to google-genai Contents."""
+    contents = []
+    for msg in conversation_history:
         role = "model" if msg["role"] == "assistant" else "user"
-        gemini_history.append({"role": role, "parts": [{"text": msg["content"]}]})
-
-    return gemini_history, last_msg
+        contents.append(
+            types.Content(role=role, parts=[types.Part(text=msg["content"])])
+        )
+    return contents
 
 
 def _parse_response(text: str) -> tuple[str, dict]:
     """
-    Extracts the conversational reply and the lead data block from Gemini's response.
-
-    Gemini is instructed to always append:
-        [DATOS]{...json...}[/DATOS]
-
+    Extracts the conversational reply and the [DATOS]{...}[/DATOS] block.
     Returns: (clean_reply_text, lead_updates_dict)
     """
+    import json
+
     match = re.search(r"\[DATOS\](.*?)\[/DATOS\]", text, re.DOTALL)
     if not match:
         return text.strip(), {}
@@ -67,14 +50,18 @@ def _parse_response(text: str) -> tuple[str, dict]:
 
 def get_response(conversation_history: list[dict]) -> tuple[str, dict]:
     """
-    Single Gemini API call that returns both the conversational reply and
-    the structured lead data extracted from the conversation.
-
+    Single Gemini API call using google-genai SDK.
     Returns: (reply_text, lead_updates_dict)
     """
-    history, last_user_msg = _to_gemini_history(conversation_history)
+    contents = _build_contents(conversation_history)
 
-    chat = _model.start_chat(history=history)
-    response = chat.send_message(last_user_msg)
+    response = _client.models.generate_content(
+        model=_MODEL,
+        contents=contents,
+        config=types.GenerateContentConfig(
+            system_instruction=SYSTEM_PROMPT,
+            max_output_tokens=1024,
+        ),
+    )
 
     return _parse_response(response.text)
