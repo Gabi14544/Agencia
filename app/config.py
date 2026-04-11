@@ -10,6 +10,11 @@ class Settings(BaseSettings):
     database_url: str = "sqlite:///./leads.db"
     agency_name: str = "Inmobiliaria"
 
+    # Gmail SMTP
+    gmail_sender: str = ""
+    gmail_app_password: str = ""
+    notification_email: str = ""
+
     model_config = {"env_file": ".env", "env_file_encoding": "utf-8"}
 
 
