@@ -4,7 +4,7 @@ from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from fastapi import FastAPI
 
 from app.database.db import init_db
-from app.routers import leads, webhook
+from app.routers import catalog, leads, webhook
 
 logging.basicConfig(
     level=logging.INFO,
@@ -19,6 +19,7 @@ app = FastAPI(
 
 app.include_router(webhook.router)
 app.include_router(leads.router)
+app.include_router(catalog.router)
 
 scheduler = AsyncIOScheduler()
 

@@ -48,18 +48,27 @@ def _parse_response(text: str) -> tuple[str, dict]:
     return conversational, lead_updates
 
 
-def get_response(conversation_history: list[dict]) -> tuple[str, dict]:
+def get_response(conversation_history: list[dict], catalog_context: str = "") -> tuple[str, dict]:
     """
     Single Gemini API call using google-genai SDK.
     Returns: (reply_text, lead_updates_dict)
     """
     contents = _build_contents(conversation_history)
 
+    system = SYSTEM_PROMPT
+    if catalog_context:
+        system += (
+            "\n\n## Propiedades disponibles en catálogo\n"
+            + catalog_context
+            + "\nMencioná estas propiedades cuando el usuario pregunte sobre disponibilidad o busque opciones. "
+            "Nunca inventes datos que no estén en el catálogo."
+        )
+
     response = _client.models.generate_content(
         model=_MODEL,
         contents=contents,
         config=types.GenerateContentConfig(
-            system_instruction=SYSTEM_PROMPT,
+            system_instruction=system,
             max_output_tokens=1024,
         ),
     )

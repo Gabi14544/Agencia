@@ -23,5 +23,6 @@ def get_db():
 
 
 def init_db():
-    from app.models import lead  # noqa: F401 — registers models
+    from app.models import lead       # noqa: F401
+    from app.models import property   # noqa: F401
     Base.metadata.create_all(bind=engine)

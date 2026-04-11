@@ -6,3 +6,5 @@ sqlalchemy>=2.0
 pydantic-settings>=2.0
 python-dotenv>=1.0
 apscheduler>=3.10
+openpyxl>=3.1
+python-multipart>=0.0.9

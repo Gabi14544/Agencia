@@ -7,8 +7,70 @@ from app.integrations import gemini as gemini_client
 from app.integrations.email_notifier import send_hot_lead_email
 from app.integrations.evolution import notify_agent, send_text
 from app.models.lead import Lead, Message
+from app.models.property import CatalogUpload, Property
 
 logger = logging.getLogger(__name__)
+
+
+def _build_catalog_context(db: Session, lead: Lead) -> str:
+    """
+    Fetch properties from the active catalog that match the lead's known preferences.
+    Returns a compact text block to inject into Gemini's system prompt.
+    """
+    active = db.query(CatalogUpload).filter(CatalogUpload.is_active == True).first()
+    if not active:
+        return ""
+
+    query = db.query(Property).filter(
+        Property.catalog_id == active.id,
+        Property.is_available == True,
+    )
+
+    # Filter by property type if known
+    if lead.property_type:
+        query = query.filter(Property.property_type == lead.property_type)
+
+    # Filter by budget if known (allow 20% over max budget to show slightly pricier options)
+    if lead.budget_max:
+        query = query.filter(Property.price <= lead.budget_max * 1.2)
+    if lead.budget_min:
+        query = query.filter(Property.price >= lead.budget_min * 0.8)
+
+    props = query.limit(6).all()
+
+    # If no match with filters, fall back to first 6 available properties
+    if not props:
+        props = (
+            db.query(Property)
+            .filter(
+                Property.catalog_id == active.id,
+                Property.is_available == True,
+            )
+            .limit(6)
+            .all()
+        )
+
+    if not props:
+        return ""
+
+    lines = []
+    for p in props:
+        parts = []
+        if p.property_type:
+            parts.append(p.property_type.capitalize())
+        if p.zone:
+            parts.append(f"en {p.zone}")
+        if p.price:
+            parts.append(f"${p.price:,.0f} {p.currency}")
+        if p.bedrooms:
+            parts.append(f"{p.bedrooms} amb.")
+        if p.size_m2:
+            parts.append(f"{p.size_m2:.0f} m²")
+        if p.description:
+            parts.append(f"— {p.description[:120]}")
+        lines.append("• " + " | ".join(parts))
+
+    return "\n".join(lines)
 
 
 def _get_or_create_lead(db: Session, phone_number: str) -> Lead:
@@ -64,8 +126,10 @@ async def process_message(db: Session, phone_number: str, user_text: str) -> Non
     history = _load_history(db, lead)
     history.append({"role": "user", "content": user_text})
 
+    catalog_context = _build_catalog_context(db, lead)
+
     try:
-        reply_text, lead_updates = gemini_client.get_response(history)
+        reply_text, lead_updates = gemini_client.get_response(history, catalog_context=catalog_context)
     except Exception as exc:
         logger.error("Gemini API error for %s: %s", phone_number, exc)
         await send_text(
