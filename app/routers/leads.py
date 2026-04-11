@@ -107,3 +107,32 @@ def get_lead(lead_id: int, db: Session = Depends(get_db)):
         for m in sorted(lead.messages, key=lambda m: m.created_at)
     ]
     return data
+
+
+@router.get("/test/hot-lead-email")
+def test_hot_lead_email():
+    """Sends a mock HOT lead email to verify Gmail SMTP is working."""
+    from app.integrations.email_notifier import send_hot_lead_email
+
+    mock_lead = Lead(
+        id=0,
+        phone_number="5492641234567",
+        name="María González",
+        intent="buy",
+        property_type="apartment",
+        budget_min=80000,
+        budget_max=120000,
+        location="Palermo, Buenos Aires",
+        timeline="1-3months",
+        pre_approved=True,
+        score=9,
+        category="hot",
+        notes="Tiene preaprobación del Banco Nación. Busca 2 ambientes con balcón.",
+        status="qualified",
+    )
+
+    try:
+        send_hot_lead_email(mock_lead)
+        return {"status": "ok", "message": "Email de prueba enviado correctamente"}
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=str(exc))
