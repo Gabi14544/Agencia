@@ -51,8 +51,11 @@ def _parse_response(text: str) -> tuple[str, dict]:
 def get_response(conversation_history: list[dict], catalog_context: str = "") -> tuple[str, dict]:
     """
     Single Gemini API call using google-genai SDK.
+    Retries up to 3 times on 503 (high demand) errors.
     Returns: (reply_text, lead_updates_dict)
     """
+    import time
+
     contents = _build_contents(conversation_history)
 
     system = SYSTEM_PROMPT
@@ -64,13 +67,27 @@ def get_response(conversation_history: list[dict], catalog_context: str = "") ->
             "Nunca inventes datos que no estén en el catálogo."
         )
 
-    response = _client.models.generate_content(
-        model=_MODEL,
-        contents=contents,
-        config=types.GenerateContentConfig(
-            system_instruction=system,
-            max_output_tokens=1024,
-        ),
-    )
+    last_exc = None
+    for attempt in range(3):
+        try:
+            response = _client.models.generate_content(
+                model=_MODEL,
+                contents=contents,
+                config=types.GenerateContentConfig(
+                    system_instruction=system,
+                    max_output_tokens=1024,
+                ),
+            )
+            return _parse_response(response.text)
+        except Exception as exc:
+            last_exc = exc
+            error_str = str(exc)
+            # Retry only on 503 (overloaded) or 429 (rate limit)
+            if "503" in error_str or "429" in error_str or "UNAVAILABLE" in error_str:
+                wait = 2 * (attempt + 1)  # 2s, 4s, 6s
+                logger.warning("Gemini %s on attempt %d, retrying in %ds...", error_str[:60], attempt + 1, wait)
+                time.sleep(wait)
+            else:
+                raise  # Non-retriable error, fail immediately
 
-    return _parse_response(response.text)
+    raise last_exc
