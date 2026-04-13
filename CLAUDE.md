@@ -77,6 +77,7 @@ AGENCY_NAME=Inmobiliaria Demo
 GMAIL_SENDER=senkuishigami2434@gmail.com
 GMAIL_APP_PASSWORD=gmdq wkzv iwjp ylmg     # App Password de Google (no la contraseña real)
 NOTIFICATION_EMAIL=reddark4358@gmail.com
+ADMIN_PASSWORD=filtro2024                   # Contraseña del panel /admin — CAMBIAR por cliente
 ```
 
 ---
@@ -170,11 +171,23 @@ En cada mensaje, `conversation.py::_build_catalog_context()`:
 | GET | `/leads` | Lista leads (filtros: category, status, date_from/to) |
 | GET | `/leads/{id}` | Detalle de un lead con historial de mensajes |
 | GET | `/leads/export` | Descarga CSV con todos los leads |
-| POST | `/catalog/upload` | Sube catálogo (multipart/form-data, campo `file`) |
-| GET | `/catalog` | Lista propiedades del catálogo activo |
-| GET | `/catalog/uploads` | Historial de uploads |
+| POST | `/catalog/upload` | Sube catálogo (multipart/form-data, campo `file`) — API |
+| GET | `/catalog` | Lista propiedades del catálogo activo — API |
+| GET | `/catalog/uploads` | Historial de uploads — API |
 | GET | `/test/hot-lead-email` | Prueba el envío de email con lead mock |
+| GET | `/admin` | Panel visual de administración (requiere login) |
+| GET | `/admin/login` | Página de login del panel |
 | GET | `/docs` | Swagger UI (FastAPI automático) |
+
+## Panel de administración (`/admin`)
+
+Página web visual para que el cliente pueda subir catálogos sin conocimientos técnicos.
+
+- **Login:** contraseña configurada en `ADMIN_PASSWORD` (env var). Default: `filtro2024`.  
+  **Cambiar en EasyPanel antes de entregar al cliente.**
+- **Seguridad:** cookie HMAC firmada, `httponly=True`, `secrets.compare_digest` (anti timing-attack), todo el contenido dinámico HTML-escaped.
+- **Funciones:** ver stats del catálogo activo, subir archivo con drag & drop, ver historial de subidas, ver propiedades cargadas.
+- **Archivo:** `app/routers/admin.py`
 
 ---
 

@@ -1,0 +1,522 @@
+import hashlib
+import hmac
+import html as html_module
+import secrets
+
+from fastapi import APIRouter, Cookie, Depends, File, Form, UploadFile
+from fastapi.responses import HTMLResponse, RedirectResponse
+from sqlalchemy.orm import Session
+
+from app.config import settings
+from app.database.db import get_db
+from app.integrations.catalog_parser import parse_catalog
+from app.models.property import CatalogUpload, Property
+
+router = APIRouter()
+
+_COOKIE_NAME = "fdo_session"
+_COOKIE_MAX_AGE = 60 * 60 * 24 * 7  # 7 days
+
+
+# ── Auth helpers ──────────────────────────────────────────────────────────────
+
+def _session_token() -> str:
+    """Derive a non-forgeable session token from the admin password."""
+    return hmac.new(
+        settings.admin_password.encode(),
+        b"filtro-de-oro-admin-v1",
+        hashlib.sha256,
+    ).hexdigest()
+
+
+def _is_auth(token: str | None) -> bool:
+    if not token:
+        return False
+    return secrets.compare_digest(token, _session_token())
+
+
+def _esc(value) -> str:
+    return html_module.escape(str(value)) if value is not None else ""
+
+
+# ── Shared CSS ────────────────────────────────────────────────────────────────
+
+_STYLE = """
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, Arial, sans-serif; background: #f0f2f5; color: #212529; }
+
+  /* ── Header ── */
+  .header {
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+    padding: 0 32px; height: 64px;
+    display: flex; align-items: center; justify-content: space-between;
+    box-shadow: 0 2px 16px rgba(0,0,0,.35);
+    position: sticky; top: 0; z-index: 100;
+  }
+  .header-brand { display: flex; align-items: center; gap: 12px; color: #fff; font-size: 18px; font-weight: 700; }
+  .header-brand .emoji { font-size: 22px; }
+  .header-badge {
+    background: #e63946; color: #fff;
+    font-size: 10px; font-weight: 700;
+    padding: 2px 9px; border-radius: 20px;
+    text-transform: uppercase; letter-spacing: 1px;
+  }
+  .btn-logout {
+    background: rgba(255,255,255,.1); color: #fff;
+    border: 1px solid rgba(255,255,255,.22);
+    padding: 8px 18px; border-radius: 7px;
+    cursor: pointer; font-size: 13px; font-weight: 500;
+    text-decoration: none; transition: background .2s;
+  }
+  .btn-logout:hover { background: rgba(255,255,255,.22); }
+
+  /* ── Layout ── */
+  .main { max-width: 920px; margin: 0 auto; padding: 32px 20px; }
+
+  /* ── Stats ── */
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 28px; }
+  .stat-card {
+    background: #fff; border-radius: 14px;
+    padding: 22px 24px; box-shadow: 0 2px 10px rgba(0,0,0,.06);
+    text-align: center; border-top: 3px solid transparent;
+  }
+  .stat-card.accent { border-top-color: #e63946; }
+  .stat-card.success { border-top-color: #2d9e57; }
+  .stat-card .stat-value { font-size: 34px; font-weight: 700; color: #1a1a2e; line-height: 1; }
+  .stat-card.accent .stat-value { color: #e63946; }
+  .stat-card.success .stat-value { color: #2d9e57; font-size: 26px; }
+  .stat-card .stat-label { font-size: 11px; color: #868e96; text-transform: uppercase; letter-spacing: 1px; margin-top: 6px; }
+
+  /* ── Cards ── */
+  .card { background: #fff; border-radius: 14px; box-shadow: 0 2px 10px rgba(0,0,0,.06); margin-bottom: 24px; overflow: hidden; }
+  .card-header {
+    padding: 18px 24px; border-bottom: 1px solid #f0f2f5;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .card-header h2 { font-size: 15px; font-weight: 700; color: #1a1a2e; }
+  .card-header .icon { font-size: 18px; }
+  .card-body { padding: 24px; }
+
+  /* ── Upload zone ── */
+  .upload-zone {
+    border: 2px dashed #dee2e6; border-radius: 12px;
+    padding: 42px 20px; text-align: center; cursor: pointer;
+    transition: all .2s; background: #fafbfc; position: relative;
+  }
+  .upload-zone:hover, .upload-zone.drag-over {
+    border-color: #e63946; background: #fff8f8;
+  }
+  .upload-zone input[type=file] {
+    position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%;
+  }
+  .upload-zone .up-icon { font-size: 44px; margin-bottom: 12px; }
+  .upload-zone .up-title { font-size: 16px; font-weight: 600; color: #495057; margin-bottom: 5px; }
+  .upload-zone .up-sub { font-size: 13px; color: #adb5bd; }
+  .upload-zone .file-chosen { font-size: 14px; font-weight: 600; color: #e63946; margin-top: 10px; display: none; }
+
+  /* ── Formats ── */
+  .formats { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+  .fmt { background: #f1f3f5; color: #495057; font-size: 12px; font-weight: 600; padding: 4px 13px; border-radius: 20px; }
+
+  /* ── Buttons ── */
+  .btn-upload {
+    display: block; width: 100%; margin-top: 18px;
+    padding: 14px; border-radius: 9px; border: none;
+    background: #e63946; color: #fff;
+    font-size: 15px; font-weight: 700; cursor: pointer;
+    transition: background .2s, transform .1s;
+  }
+  .btn-upload:hover { background: #c1121f; }
+  .btn-upload:active { transform: scale(.98); }
+  .btn-upload:disabled { background: #ced4da; cursor: not-allowed; }
+
+  /* ── Alerts ── */
+  .alert {
+    padding: 14px 18px; border-radius: 9px; margin-bottom: 22px;
+    font-size: 14px; font-weight: 500;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .alert-success { background: #d3f9d8; color: #1b5e34; border: 1px solid #b2f2bb; }
+  .alert-error   { background: #ffe3e3; color: #c0392b; border: 1px solid #ffc9c9; }
+
+  /* ── Table ── */
+  .tbl-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th {
+    text-align: left; padding: 10px 16px;
+    font-size: 11px; font-weight: 700; color: #868e96;
+    text-transform: uppercase; letter-spacing: 1px;
+    border-bottom: 2px solid #f0f2f5; white-space: nowrap;
+  }
+  td { padding: 12px 16px; border-bottom: 1px solid #f8f9fa; color: #495057; vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  tbody tr:hover td { background: #fafafa; }
+  .empty-row td { text-align: center; color: #adb5bd; padding: 32px; font-size: 13px; }
+
+  /* ── Badges ── */
+  .badge { display: inline-block; padding: 3px 11px; border-radius: 20px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; }
+  .badge-active   { background: #d3f9d8; color: #1b5e34; }
+  .badge-inactive { background: #f1f3f5; color: #868e96; }
+
+  /* ── Login ── */
+  .login-wrap {
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 55%, #0f3460 100%);
+  }
+  .login-card {
+    background: #fff; border-radius: 18px;
+    padding: 52px 44px; width: 100%; max-width: 400px;
+    box-shadow: 0 24px 64px rgba(0,0,0,.35);
+  }
+  .login-logo { text-align: center; margin-bottom: 36px; }
+  .login-logo .lg-icon { font-size: 52px; }
+  .login-logo h1 { font-size: 22px; font-weight: 700; color: #1a1a2e; margin-top: 12px; }
+  .login-logo p  { font-size: 13px; color: #868e96; margin-top: 4px; }
+  .form-group { margin-bottom: 22px; }
+  .form-group label { display: block; font-size: 13px; font-weight: 600; color: #495057; margin-bottom: 8px; }
+  .form-group input[type=password] {
+    width: 100%; padding: 13px 16px; border: 1.5px solid #dee2e6;
+    border-radius: 9px; font-size: 15px; outline: none; transition: border-color .2s;
+  }
+  .form-group input[type=password]:focus { border-color: #e63946; box-shadow: 0 0 0 3px rgba(230,57,70,.12); }
+  .btn-login {
+    display: block; width: 100%; padding: 14px;
+    background: #e63946; color: #fff; border: none; border-radius: 9px;
+    font-size: 16px; font-weight: 700; cursor: pointer; transition: background .2s;
+  }
+  .btn-login:hover { background: #c1121f; }
+  .login-footer { text-align: center; margin-top: 20px; font-size: 12px; color: #adb5bd; }
+
+  /* ── Responsive ── */
+  @media (max-width: 620px) {
+    .stats { grid-template-columns: 1fr 1fr; }
+    .stats .stat-card:last-child { grid-column: span 2; }
+    .header { padding: 0 16px; }
+    .main { padding: 20px 12px; }
+    .login-card { padding: 36px 24px; }
+  }
+</style>
+"""
+
+_JS = """
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const zone  = document.getElementById('upload-zone');
+    const input = document.getElementById('file-input');
+    const label = document.getElementById('file-chosen');
+    const btn   = document.getElementById('submit-btn');
+
+    function setFile(file) {
+      if (!file) return;
+      label.textContent = '📄 ' + file.name;
+      label.style.display = 'block';
+      btn.disabled = false;
+    }
+
+    input.addEventListener('change', () => setFile(input.files[0]));
+
+    zone.addEventListener('dragover',  e => { e.preventDefault(); zone.classList.add('drag-over'); });
+    zone.addEventListener('dragleave', ()  => zone.classList.remove('drag-over'));
+    zone.addEventListener('drop', e => {
+      e.preventDefault(); zone.classList.remove('drag-over');
+      if (e.dataTransfer.files.length) {
+        // Create a DataTransfer to assign files to the input
+        const dt = new DataTransfer();
+        dt.items.add(e.dataTransfer.files[0]);
+        input.files = dt.files;
+        setFile(input.files[0]);
+      }
+    });
+  });
+</script>
+"""
+
+
+# ── HTML builders ─────────────────────────────────────────────────────────────
+
+def _login_html(error: bool = False) -> str:
+    alert = '<div class="alert alert-error">❌ Contraseña incorrecta. Intentá de nuevo.</div>' if error else ""
+    return f"""<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Acceso — El Filtro de Oro</title>
+  {_STYLE}
+</head>
+<body>
+<div class="login-wrap">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="lg-icon">🏠</div>
+      <h1>El Filtro de Oro</h1>
+      <p>Panel de administración</p>
+    </div>
+    {alert}
+    <form method="post" action="/admin/login">
+      <div class="form-group">
+        <label for="pwd">Contraseña</label>
+        <input type="password" id="pwd" name="password" placeholder="••••••••" autofocus required>
+      </div>
+      <button type="submit" class="btn-login">Ingresar</button>
+    </form>
+    <p class="login-footer">{_esc(settings.agency_name)}</p>
+  </div>
+</div>
+</body>
+</html>"""
+
+
+def _admin_html(db: Session, message: str = "", error: str = "") -> str:
+    active = db.query(CatalogUpload).filter(CatalogUpload.is_active == True).first()
+    uploads = db.query(CatalogUpload).order_by(CatalogUpload.uploaded_at.desc()).limit(8).all()
+    total_props = 0
+    props = []
+    if active:
+        total_props = db.query(Property).filter(Property.catalog_id == active.id).count()
+        props = db.query(Property).filter(Property.catalog_id == active.id).limit(20).all()
+
+    # ── Alert ──
+    alert = ""
+    if message:
+        alert = f'<div class="alert alert-success">✅ {_esc(message)}</div>'
+    elif error:
+        alert = f'<div class="alert alert-error">❌ {_esc(error)}</div>'
+
+    # ── Stats ──
+    has_active = "Sí" if active else "No"
+    last_upload = active.uploaded_at.strftime("%d/%m/%Y") if active else "—"
+
+    # ── Upload history rows ──
+    hist_rows = ""
+    for u in uploads:
+        cls = "badge-active" if u.is_active else "badge-inactive"
+        lbl = "Activo" if u.is_active else "Inactivo"
+        hist_rows += f"""<tr>
+          <td>{_esc(u.filename)}</td>
+          <td>{_esc(u.file_format.upper())}</td>
+          <td><strong>{u.total_properties}</strong></td>
+          <td>{u.uploaded_at.strftime("%d/%m/%Y %H:%M")}</td>
+          <td><span class="badge {cls}">{lbl}</span></td>
+        </tr>"""
+    if not hist_rows:
+        hist_rows = '<tr class="empty-row"><td colspan="5">No hay catálogos subidos aún.</td></tr>'
+
+    # ── Properties rows ──
+    _type_map = {"house": "Casa", "apartment": "Depto.", "commercial": "Local", "land": "Terreno", "other": "Otro"}
+    prop_rows = ""
+    for p in props:
+        price_str = f"${p.price:,.0f} {_esc(p.currency)}" if p.price else "—"
+        avail = "✅" if p.is_available else "❌"
+        prop_rows += f"""<tr>
+          <td>{_esc(_type_map.get(p.property_type or "", p.property_type or "—"))}</td>
+          <td>{_esc(p.zone or "—")}</td>
+          <td>{price_str}</td>
+          <td>{p.bedrooms or "—"}</td>
+          <td>{f"{p.size_m2:.0f} m²" if p.size_m2 else "—"}</td>
+          <td>{avail}</td>
+        </tr>"""
+    if not prop_rows:
+        prop_rows = '<tr class="empty-row"><td colspan="6">Sin propiedades. Subí un catálogo primero.</td></tr>'
+
+    more = (f'<p style="text-align:center;color:#adb5bd;font-size:12px;padding:14px 0 4px;">'
+            f'Mostrando 20 de {total_props} propiedades</p>') if total_props > 20 else ""
+
+    return f"""<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Panel — El Filtro de Oro</title>
+  {_STYLE}
+</head>
+<body>
+
+<!-- Header -->
+<header class="header">
+  <div class="header-brand">
+    <span class="emoji">🏠</span>
+    {_esc(settings.agency_name)}
+    <span class="header-badge">Admin</span>
+  </div>
+  <a href="/admin/logout" class="btn-logout">Cerrar sesión</a>
+</header>
+
+<main class="main">
+  {alert}
+
+  <!-- Stats -->
+  <div class="stats">
+    <div class="stat-card accent">
+      <div class="stat-value">{total_props}</div>
+      <div class="stat-label">Propiedades activas</div>
+    </div>
+    <div class="stat-card {'success' if active else ''}">
+      <div class="stat-value">{has_active}</div>
+      <div class="stat-label">Catálogo cargado</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value" style="font-size:22px;">{last_upload}</div>
+      <div class="stat-label">Última actualización</div>
+    </div>
+  </div>
+
+  <!-- Upload -->
+  <div class="card">
+    <div class="card-header">
+      <span class="icon">📂</span>
+      <h2>Subir nuevo catálogo</h2>
+    </div>
+    <div class="card-body">
+      <p style="font-size:13px;color:#868e96;margin-bottom:14px;">
+        Subí el archivo actualizado. El catálogo anterior se reemplaza automáticamente.
+      </p>
+      <div class="formats">
+        <span class="fmt">CSV</span>
+        <span class="fmt">Excel (XLSX)</span>
+        <span class="fmt">JSON</span>
+        <span class="fmt">TXT</span>
+      </div>
+      <form method="post" action="/admin/upload" enctype="multipart/form-data">
+        <div class="upload-zone" id="upload-zone">
+          <input type="file" id="file-input" name="file"
+                 accept=".csv,.xlsx,.xls,.json,.txt" required>
+          <div class="up-icon">📁</div>
+          <div class="up-title">Arrastrá tu archivo aquí</div>
+          <div class="up-sub">o hacé clic para elegirlo</div>
+          <div class="file-chosen" id="file-chosen"></div>
+        </div>
+        <button type="submit" class="btn-upload" id="submit-btn" disabled>
+          Subir catálogo
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Upload history -->
+  <div class="card">
+    <div class="card-header">
+      <span class="icon">🕓</span>
+      <h2>Historial de subidas</h2>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr>
+          <th>Archivo</th><th>Formato</th><th>Propiedades</th><th>Fecha</th><th>Estado</th>
+        </tr></thead>
+        <tbody>{hist_rows}</tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Properties list -->
+  <div class="card">
+    <div class="card-header">
+      <span class="icon">🏘️</span>
+      <h2>Propiedades en catálogo activo</h2>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr>
+          <th>Tipo</th><th>Zona</th><th>Precio</th><th>Amb.</th><th>Tamaño</th><th>Disp.</th>
+        </tr></thead>
+        <tbody>{prop_rows}</tbody>
+      </table>
+      {more}
+    </div>
+  </div>
+
+</main>
+{_JS}
+</body>
+</html>"""
+
+
+# ── Routes ────────────────────────────────────────────────────────────────────
+
+@router.get("/admin/login", response_class=HTMLResponse)
+def login_page(error: str = ""):
+    return HTMLResponse(_login_html(error=bool(error)))
+
+
+@router.post("/admin/login")
+async def login_submit(password: str = Form(...)):
+    if secrets.compare_digest(password, settings.admin_password):
+        resp = RedirectResponse("/admin", status_code=303)
+        resp.set_cookie(_COOKIE_NAME, _session_token(),
+                        max_age=_COOKIE_MAX_AGE, httponly=True, samesite="lax")
+        return resp
+    return RedirectResponse("/admin/login?error=1", status_code=303)
+
+
+@router.get("/admin/logout")
+def logout():
+    resp = RedirectResponse("/admin/login", status_code=303)
+    resp.delete_cookie(_COOKIE_NAME)
+    return resp
+
+
+@router.get("/admin", response_class=HTMLResponse)
+def admin_panel(
+    msg: str = "",
+    err: str = "",
+    db: Session = Depends(get_db),
+    fdo_session: str | None = Cookie(default=None),
+):
+    if not _is_auth(fdo_session):
+        return RedirectResponse("/admin/login", status_code=303)
+    return HTMLResponse(_admin_html(db, message=msg, error=err))
+
+
+@router.post("/admin/upload")
+async def admin_upload(
+    file: UploadFile = File(...),
+    db: Session = Depends(get_db),
+    fdo_session: str | None = Cookie(default=None),
+):
+    if not _is_auth(fdo_session):
+        return RedirectResponse("/admin/login", status_code=303)
+
+    ALLOWED = {"csv", "xlsx", "xls", "json", "txt"}
+    MAX_SIZE = 5 * 1024 * 1024
+
+    ext = file.filename.rsplit(".", 1)[-1].lower() if file.filename and "." in file.filename else "txt"
+    if ext not in ALLOWED:
+        return RedirectResponse(f"/admin?err=Formato+no+soportado:+.{ext}", status_code=303)
+
+    content = await file.read()
+    if len(content) > MAX_SIZE:
+        return RedirectResponse("/admin?err=El+archivo+supera+el+limite+de+5+MB", status_code=303)
+
+    fmt, properties = parse_catalog(file.filename or "catalog.txt", content)
+    if not properties:
+        return RedirectResponse("/admin?err=No+se+pudieron+extraer+propiedades.+Verifica+el+archivo.", status_code=303)
+
+    db.query(CatalogUpload).update({"is_active": False})
+    db.commit()
+
+    upload = CatalogUpload(
+        filename=file.filename or "catalog",
+        file_format=fmt,
+        total_properties=len(properties),
+        is_active=True,
+    )
+    db.add(upload)
+    db.commit()
+    db.refresh(upload)
+
+    db.query(Property).filter(
+        Property.catalog_id.in_(
+            db.query(CatalogUpload.id).filter(CatalogUpload.id != upload.id)
+        )
+    ).delete(synchronize_session=False)
+
+    for prop_data in properties:
+        raw = prop_data.pop("raw_data", None)
+        db.add(Property(**prop_data, catalog_id=upload.id, raw_data=raw))
+
+    db.commit()
+
+    msg = f"Catalogo+cargado+con+{len(properties)}+propiedades."
+    return RedirectResponse(f"/admin?msg={msg}", status_code=303)

@@ -15,6 +15,9 @@ class Settings(BaseSettings):
     gmail_app_password: str = ""
     notification_email: str = ""
 
+    # Admin panel
+    admin_password: str = "filtro2024"
+
     model_config = {"env_file": ".env", "env_file_encoding": "utf-8"}
 
 
