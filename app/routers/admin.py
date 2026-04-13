@@ -442,7 +442,8 @@ def login_page(error: str = ""):
 
 @router.post("/admin/login")
 async def login_submit(password: str = Form(...)):
-    if secrets.compare_digest(password, settings.admin_password):
+    # Compare as bytes so non-ASCII passwords (ñ, á, etc.) don't raise TypeError
+    if secrets.compare_digest(password.encode("utf-8"), settings.admin_password.encode("utf-8")):
         resp = RedirectResponse("/admin", status_code=303)
         resp.set_cookie(_COOKIE_NAME, _session_token(),
                         max_age=_COOKIE_MAX_AGE, httponly=True, samesite="lax")
