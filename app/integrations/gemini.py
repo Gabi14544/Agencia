@@ -10,7 +10,7 @@ from app.config import settings
 logger = logging.getLogger(__name__)
 
 _client = genai.Client(api_key=settings.gemini_api_key)
-_MODEL = "gemini-2.5-flash-preview-04-17"
+_MODEL = "gemini-2.5-flash"
 
 
 def _build_contents(conversation_history: list[dict]) -> list:
