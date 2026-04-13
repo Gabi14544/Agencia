@@ -53,7 +53,8 @@ def score_lead(lead: Lead) -> tuple[int, str]:
 
 
 def is_qualification_complete(lead: Lead) -> bool:
-    """Returns True when enough data has been collected to score the lead."""
-    required_fields = [lead.intent, lead.location, lead.timeline]
+    """Returns True when enough data has been collected to score the lead.
+    Location is optional — a lead without zone preference is still scoreable."""
+    required_fields = [lead.intent, lead.timeline]
     has_budget = lead.budget_min is not None or lead.budget_max is not None
     return all(required_fields) and has_budget
