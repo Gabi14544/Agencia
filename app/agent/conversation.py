@@ -107,12 +107,18 @@ def _apply_updates(db: Session, lead: Lead, updates: dict) -> None:
     db.refresh(lead)
 
 
-async def process_message(db: Session, phone_number: str, user_text: str) -> None:
+async def process_message(db: Session, phone_number: str, user_text: str, push_name: str = "") -> None:
     """
     Main entry point: receives a WhatsApp message, runs it through Claude,
     updates the lead in DB, and sends the reply back via Evolution API.
     """
     lead = _get_or_create_lead(db, phone_number)
+
+    # Auto-set name from WhatsApp contact if not already known
+    if push_name and not lead.name:
+        lead.name = push_name
+        db.commit()
+        db.refresh(lead)
 
     if lead.status == "notified":
         # Lead already handed off — just acknowledge
@@ -127,6 +133,10 @@ async def process_message(db: Session, phone_number: str, user_text: str) -> Non
     history.append({"role": "user", "content": user_text})
 
     catalog_context = _build_catalog_context(db, lead)
+
+    # Tell Claude the user's name if already known so it doesn't ask again
+    if lead.name:
+        catalog_context = f"Nombre del usuario: {lead.name}\n" + catalog_context if catalog_context else f"Nombre del usuario: {lead.name}"
 
     try:
         reply_text, lead_updates = gemini_client.get_response(history, catalog_context=catalog_context)

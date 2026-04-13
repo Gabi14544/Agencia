@@ -72,8 +72,11 @@ async def evolution_webhook(request: Request, db: Session = Depends(get_db)):
 
     logger.info("Incoming message from %s: %s", phone_number, text[:80])
 
+    # pushName: contact name if saved in phone, otherwise WhatsApp profile name
+    push_name = data.get("pushName", "").strip()
+
     # Process in background to return 200 quickly to Evolution
     import asyncio
-    asyncio.create_task(process_message(db, phone_number, text.strip()))
+    asyncio.create_task(process_message(db, phone_number, text.strip(), push_name=push_name))
 
     return {"status": "ok"}
