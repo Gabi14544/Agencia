@@ -1,4 +1,5 @@
 import logging
+import os
 
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from fastapi import FastAPI
@@ -10,6 +11,8 @@ logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
 )
+
+logger = logging.getLogger(__name__)
 
 app = FastAPI(
     title="El Filtro de Oro — Agente de Cualificación Inmobiliaria",
@@ -28,7 +31,55 @@ scheduler = AsyncIOScheduler()
 @app.on_event("startup")
 async def startup():
     init_db()
+    _seed_sample_catalog()
     _start_scheduler()
+
+
+def _seed_sample_catalog() -> None:
+    """Auto-load sample_catalog.csv on first boot if no active catalog exists."""
+    from app.database.db import SessionLocal
+    from app.integrations.catalog_parser import parse_catalog
+    from app.models.property import CatalogUpload, Property
+
+    db = SessionLocal()
+    try:
+        if db.query(CatalogUpload).filter(CatalogUpload.is_active == True).first():
+            return  # catalog already loaded
+
+        sample_path = os.path.join(os.path.dirname(__file__), "..", "sample_catalog.csv")
+        if not os.path.exists(sample_path):
+            logger.warning("sample_catalog.csv not found — skipping auto-seed")
+            return
+
+        with open(sample_path, "rb") as f:
+            content = f.read()
+
+        file_format, properties = parse_catalog("sample_catalog.csv", content)
+        if not properties:
+            logger.warning("sample_catalog.csv parsed 0 properties — skipping auto-seed")
+            return
+
+        upload = CatalogUpload(
+            filename="sample_catalog.csv (demo)",
+            file_format=file_format,
+            total_properties=len(properties),
+            is_active=True,
+        )
+        db.add(upload)
+        db.commit()
+        db.refresh(upload)
+
+        for prop_data in properties:
+            raw = prop_data.pop("raw_data", None)
+            prop = Property(catalog_id=upload.id, raw_data=raw, **prop_data)
+            db.add(prop)
+        db.commit()
+
+        logger.info("Auto-seeded demo catalog: %d properties loaded", len(properties))
+    except Exception as exc:
+        logger.error("Failed to auto-seed catalog: %s", exc)
+    finally:
+        db.close()
 
 
 @app.on_event("shutdown")
