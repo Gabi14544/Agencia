@@ -64,10 +64,12 @@ def _build_catalog_context(db: Session, lead: Lead) -> str:
             parts.append(f"${p.price:,.0f} {p.currency}")
         if p.bedrooms:
             parts.append(f"{p.bedrooms} amb.")
+        if p.bathrooms:
+            parts.append(f"{p.bathrooms} baños")
         if p.size_m2:
             parts.append(f"{p.size_m2:.0f} m²")
         if p.description:
-            parts.append(f"— {p.description[:120]}")
+            parts.append(f"— {p.description[:200]}")
         lines.append("• " + " | ".join(parts))
 
     return "\n".join(lines)
