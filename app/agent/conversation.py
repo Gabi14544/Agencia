@@ -3,7 +3,7 @@ import logging
 from sqlalchemy.orm import Session
 
 from app.agent.scorer import is_qualification_complete, score_lead
-from app.integrations import gemini as gemini_client
+from app.integrations import claude as gemini_client  # Claude como motor de IA
 from app.integrations.email_notifier import send_hot_lead_email
 from app.integrations.evolution import notify_agent, send_text
 from app.models.lead import Lead, Message

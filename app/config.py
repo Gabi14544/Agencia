@@ -2,7 +2,10 @@ from pydantic_settings import BaseSettings
 
 
 class Settings(BaseSettings):
-    gemini_api_key: str
+    # AI — usar anthropic_api_key (Claude) o gemini_api_key (Gemini)
+    anthropic_api_key: str = ""
+    gemini_api_key: str = ""
+
     evolution_api_url: str
     evolution_api_key: str
     evolution_instance: str
