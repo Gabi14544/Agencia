@@ -10,12 +10,33 @@ from sqlalchemy.orm import Session
 from app.config import settings
 from app.database.db import get_db
 from app.integrations.catalog_parser import parse_catalog
+from app.models.lead import Lead, Message
 from app.models.property import CatalogUpload, Property
 
 router = APIRouter()
 
 _COOKIE_NAME = "fdo_session"
 _COOKIE_MAX_AGE = 60 * 60 * 24 * 7  # 7 days
+
+# ── CRM constants ─────────────────────────────────────────────────────────────
+
+_VALID_STATUSES = {"qualifying", "qualified", "notified", "contacted", "won", "lost"}
+
+_INTENT_MAP = {"buy": "Comprar", "rent": "Alquilar"}
+_TYPE_MAP = {
+    "house": "Casa", "apartment": "Departamento", "commercial": "Local comercial",
+    "land": "Terreno", "other": "Otro",
+}
+_TIMELINE_MAP = {
+    "immediate": "Inmediato", "1-3months": "1–3 meses",
+    "3-6months": "3–6 meses", "6months+": "+6 meses",
+}
+_STATUS_LABELS = {
+    "qualifying": "Calificando", "qualified": "Calificado",
+    "notified": "Notificado ✅", "contacted": "Contactado",
+    "won": "Ganado 🎉", "lost": "Perdido ❌",
+}
+_CAT_LABELS = {"hot": "🔥 HOT", "warm": "🌡️ WARM", "cold": "❄️ COLD"}
 
 
 # ── Auth helpers ──────────────────────────────────────────────────────────────
@@ -37,6 +58,43 @@ def _is_auth(token: str | None) -> bool:
 
 def _esc(value) -> str:
     return html_module.escape(str(value)) if value is not None else ""
+
+
+def _fmt_budget(budget_min, budget_max) -> str:
+    if budget_min and budget_max:
+        return f"${budget_min:,.0f} – ${budget_max:,.0f}"
+    if budget_max:
+        return f"Hasta ${budget_max:,.0f}"
+    if budget_min:
+        return f"Desde ${budget_min:,.0f}"
+    return "No especificado"
+
+
+def _score_class(score) -> str:
+    if score is None:
+        return "score-low"
+    if score >= 8:
+        return "score-high"
+    if score >= 5:
+        return "score-mid"
+    return "score-low"
+
+
+def _nav_tabs_html(active: str) -> str:
+    def cls(tab):
+        return "nav-tab active" if active == tab else "nav-tab"
+    return (
+        f'<nav class="nav-tabs">'
+        f'<a href="/admin" class="{cls("catalog")}">📂 Catálogo</a>'
+        f'<a href="/admin/leads" class="{cls("leads")}">👥 Leads CRM</a>'
+        f'</nav>'
+    )
+
+
+def _qs(**params) -> str:
+    """Build query string, omitting None/empty values."""
+    parts = [f"{k}={v}" for k, v in params.items() if v is not None and str(v) != ""]
+    return "?" + "&".join(parts) if parts else ""
 
 
 # ── Shared CSS ────────────────────────────────────────────────────────────────
@@ -196,6 +254,88 @@ _STYLE = """
     .main { padding: 20px 12px; }
     .login-card { padding: 36px 24px; }
   }
+
+  /* ── CRM: Tabs de navegación ── */
+  .nav-tabs { display:flex; gap:4px; border-bottom:2px solid #e9ecef; margin-bottom:28px; }
+  .nav-tab { padding:10px 20px; border-radius:8px 8px 0 0; font-size:13px; font-weight:600; color:#868e96; text-decoration:none; border:1px solid transparent; border-bottom:none; transition:all .15s; }
+  .nav-tab:hover { color:#1a1a2e; background:#f8f9fa; }
+  .nav-tab.active { color:#e63946; background:#fff; border-color:#e9ecef; border-bottom-color:#fff; margin-bottom:-2px; }
+
+  /* ── CRM: Filtros ── */
+  .filters-bar { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:20px; }
+  .filter-select, .filter-input { padding:8px 12px; border:1.5px solid #dee2e6; border-radius:8px; font-size:13px; background:#fff; color:#495057; outline:none; transition:border-color .2s; }
+  .filter-select:focus, .filter-input:focus { border-color:#e63946; }
+  .filter-input { min-width:180px; }
+  .btn-filter { padding:8px 18px; background:#1a1a2e; color:#fff; border:none; border-radius:8px; font-size:13px; font-weight:600; cursor:pointer; text-decoration:none; transition:background .2s; }
+  .btn-filter:hover { background:#16213e; }
+  .btn-export { padding:8px 18px; background:#2d9e57; color:#fff; border:none; border-radius:8px; font-size:13px; font-weight:600; text-decoration:none; margin-left:auto; transition:background .2s; }
+  .btn-export:hover { background:#217a42; }
+
+  /* ── CRM: Tabla clickeable ── */
+  tbody tr.clickable { cursor:pointer; }
+  tbody tr.clickable:hover td { background:#fff4f4; }
+
+  /* ── CRM: Score pill ── */
+  .score-pill { display:inline-block; width:28px; height:28px; border-radius:50%; font-size:12px; font-weight:700; text-align:center; line-height:28px; }
+  .score-high { background:#d3f9d8; color:#1b5e34; }
+  .score-mid  { background:#fff3bf; color:#7c5d00; }
+  .score-low  { background:#ffe3e3; color:#c0392b; }
+
+  /* ── CRM: Badges semánticos ── */
+  .badge-hot  { background:#ffe3e3; color:#c0392b; }
+  .badge-warm { background:#fff3bf; color:#7c5d00; }
+  .badge-cold { background:#e7f5ff; color:#1864ab; }
+  .badge-qualifying { background:#f1f3f5; color:#495057; }
+  .badge-qualified  { background:#d3f9d8; color:#1b5e34; }
+  .badge-notified   { background:#e7f5ff; color:#1864ab; }
+  .badge-contacted  { background:#e5dbff; color:#5f3dc4; }
+  .badge-won  { background:#d3f9d8; color:#1b5e34; }
+  .badge-lost { background:#ffe3e3; color:#c0392b; }
+
+  /* ── CRM: Paginación ── */
+  .pagination { display:flex; justify-content:center; align-items:center; gap:12px; padding:20px 0 8px; }
+  .page-btn { padding:7px 18px; border:1.5px solid #dee2e6; border-radius:8px; font-size:13px; font-weight:600; color:#495057; text-decoration:none; background:#fff; transition:all .15s; }
+  .page-btn:hover { border-color:#e63946; color:#e63946; }
+  .page-btn.disabled { color:#ced4da; pointer-events:none; border-color:#f1f3f5; }
+  .page-info { font-size:13px; color:#868e96; }
+
+  /* ── CRM: Stats 4 columnas ── */
+  .stats-4 { grid-template-columns:repeat(4, 1fr); }
+
+  /* ── CRM: Detalle de lead ── */
+  .lead-detail-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:16px; }
+  .detail-row { display:flex; flex-direction:column; gap:3px; }
+  .detail-label { font-size:10px; font-weight:700; color:#adb5bd; text-transform:uppercase; letter-spacing:1px; }
+  .detail-value { font-size:14px; color:#212529; font-weight:500; }
+
+  /* ── CRM: Chat ── */
+  .chat-wrap { display:flex; flex-direction:column; gap:12px; padding:4px 0; }
+  .chat-msg { max-width:78%; padding:10px 14px; border-radius:12px; font-size:13.5px; line-height:1.5; white-space:pre-wrap; word-break:break-word; }
+  .chat-msg.user      { align-self:flex-end;   background:#e63946; color:#fff; border-bottom-right-radius:3px; }
+  .chat-msg.assistant { align-self:flex-start; background:#f1f3f5; color:#212529; border-bottom-left-radius:3px; }
+  .chat-time { font-size:10px; opacity:.65; margin-top:4px; }
+  .chat-msg.user .chat-time { text-align:right; }
+
+  /* ── CRM: Barra de acciones ── */
+  .action-bar { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:20px; }
+  .btn-whatsapp { padding:10px 20px; background:#25d366; color:#fff; border:none; border-radius:8px; font-size:14px; font-weight:700; text-decoration:none; transition:background .2s; }
+  .btn-whatsapp:hover { background:#1aab55; }
+  .btn-back { padding:10px 18px; background:#f1f3f5; color:#495057; border:none; border-radius:8px; font-size:14px; font-weight:600; text-decoration:none; transition:background .2s; }
+  .btn-back:hover { background:#e9ecef; }
+  .status-form { display:flex; gap:8px; align-items:center; margin-left:auto; }
+  .btn-update { padding:10px 18px; background:#e63946; color:#fff; border:none; border-radius:8px; font-size:13px; font-weight:700; cursor:pointer; transition:background .2s; }
+  .btn-update:hover { background:#c1121f; }
+
+  /* ── CRM: Responsive ── */
+  @media (max-width: 620px) {
+    .stats-4 { grid-template-columns:repeat(2, 1fr); }
+    .lead-detail-grid { grid-template-columns:1fr; }
+    .filters-bar { flex-direction:column; align-items:stretch; }
+    .btn-export { margin-left:0; }
+    .chat-msg { max-width:92%; }
+    .action-bar { flex-direction:column; align-items:stretch; }
+    .status-form { margin-left:0; }
+  }
 </style>
 """
 
@@ -344,6 +484,7 @@ def _admin_html(db: Session, message: str = "", error: str = "") -> str:
 </header>
 
 <main class="main">
+  {_nav_tabs_html("catalog")}
   {alert}
 
   <!-- Stats -->
