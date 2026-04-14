@@ -836,6 +836,133 @@ async def admin_upload(
     return RedirectResponse(f"/admin?msg={msg}", status_code=303)
 
 
+def _lead_detail_html(lead: Lead, message: str = "", error: str = "") -> str:
+    # ── Alert ──
+    alert = ""
+    if message:
+        alert = f'<div class="alert alert-success">✅ {_esc(message)}</div>'
+    elif error:
+        alert = f'<div class="alert alert-error">❌ {_esc(error)}</div>'
+
+    # ── Qualification data grid ──
+    _empty = '<span style="color:#adb5bd">—</span>'
+
+    def drow(label, value):
+        val_html = _esc(value) if value else _empty
+        return f'<div class="detail-row"><span class="detail-label">{label}</span><span class="detail-value">{val_html}</span></div>'
+
+    budget_str = _fmt_budget(lead.budget_min, lead.budget_max)
+    intent_str = _INTENT_MAP.get(lead.intent or "", lead.intent or "")
+    type_str   = _TYPE_MAP.get(lead.property_type or "", lead.property_type or "")
+    time_str   = _TIMELINE_MAP.get(lead.timeline or "", lead.timeline or "")
+    preappr    = ("Sí ✅" if lead.pre_approved is True else "No ❌" if lead.pre_approved is False else "")
+
+    score_html = (
+        f'<span class="score-pill {_score_class(lead.score)}" style="width:32px;height:32px;line-height:32px;font-size:13px;">{lead.score}</span>'
+        if lead.score else ""
+    )
+    cat_html = (
+        f'<span class="badge badge-{lead.category}">{_CAT_LABELS.get(lead.category, lead.category)}</span>'
+        if lead.category else ""
+    )
+    st_html = (
+        f'<span class="badge badge-{lead.status}">{_STATUS_LABELS.get(lead.status, lead.status)}</span>'
+        if lead.status else ""
+    )
+    notes_html = ""
+    if lead.notes:
+        notes_html = f'<div style="margin-top:16px;padding:12px 16px;background:#fff9db;border-left:3px solid #fcc419;border-radius:4px;font-size:13px;color:#495057;">{_esc(lead.notes)}</div>'
+
+    # ── Status select ──
+    status_options = "".join(
+        f'<option value="{k}"{"  selected" if lead.status == k else ""}>{v}</option>'
+        for k, v in _STATUS_LABELS.items()
+    )
+
+    # ── Chat messages ──
+    msgs = sorted(lead.messages, key=lambda m: m.created_at)
+    chat_html = ""
+    for m in msgs:
+        ts = m.created_at.strftime("%d/%m %H:%M") if m.created_at else ""
+        chat_html += f'<div class="chat-msg {_esc(m.role)}">{_esc(m.content)}<div class="chat-time">{ts}</div></div>'
+    if not chat_html:
+        chat_html = '<p style="text-align:center;color:#adb5bd;padding:24px;font-size:13px;">Sin mensajes registrados.</p>'
+
+    created = lead.created_at.strftime("%d/%m/%Y %H:%M") if lead.created_at else "—"
+
+    return f"""<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{_esc(lead.name or lead.phone_number)} — CRM</title>
+  {_STYLE}
+</head>
+<body>
+<header class="header">
+  <div class="header-brand">
+    <span class="emoji">🏠</span>
+    {_esc(settings.agency_name)}
+    <span class="header-badge">Admin</span>
+  </div>
+  <a href="/admin/logout" class="btn-logout">Cerrar sesión</a>
+</header>
+<main class="main">
+  {_nav_tabs_html("leads")}
+  {alert}
+
+  <!-- Action bar -->
+  <div class="action-bar">
+    <a href="/admin/leads" class="btn-back">← Volver</a>
+    <a href="https://wa.me/{_esc(lead.phone_number)}" target="_blank" class="btn-whatsapp">💬 WhatsApp</a>
+    <form method="post" action="/admin/leads/{lead.id}/status" class="status-form">
+      <select name="new_status" class="filter-select">{status_options}</select>
+      <button type="submit" class="btn-update">Actualizar estado</button>
+    </form>
+  </div>
+
+  <!-- Qualification data -->
+  <div class="card">
+    <div class="card-header">
+      <span class="icon">👤</span>
+      <h2>{_esc(lead.name or "Sin nombre")} &nbsp;<span style="font-weight:400;color:#868e96;font-size:13px;">+{_esc(lead.phone_number)}</span></h2>
+    </div>
+    <div class="card-body">
+      <div class="lead-detail-grid">
+        {drow("Intención", intent_str)}
+        {drow("Tipo de propiedad", type_str)}
+        {drow("Presupuesto", budget_str)}
+        {drow("Zona / Barrio", lead.location)}
+        {drow("Plazo", time_str)}
+        {drow("Preaprobación bancaria", preappr)}
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;">
+        {score_html}
+        {cat_html}
+        {st_html}
+        <span style="font-size:12px;color:#adb5bd;margin-left:auto;">Creado {created}</span>
+      </div>
+      {notes_html}
+    </div>
+  </div>
+
+  <!-- Conversation -->
+  <div class="card">
+    <div class="card-header">
+      <span class="icon">💬</span>
+      <h2>Conversación completa</h2>
+    </div>
+    <div class="card-body">
+      <div class="chat-wrap">
+        {chat_html}
+      </div>
+    </div>
+  </div>
+</main>
+</body>
+</html>"""
+
+
 @router.get("/admin/leads", response_class=HTMLResponse)
 def admin_leads(
     page: int = 1,
@@ -851,3 +978,39 @@ def admin_leads(
         return RedirectResponse("/admin/login", status_code=303)
     page = max(1, page)
     return HTMLResponse(_leads_html(db, page=page, category=category, status=status, q=q, message=msg, error=err))
+
+
+@router.get("/admin/leads/{lead_id}", response_class=HTMLResponse)
+def admin_lead_detail(
+    lead_id: int,
+    msg: str = "",
+    err: str = "",
+    db: Session = Depends(get_db),
+    fdo_session: str | None = Cookie(default=None),
+):
+    if not _is_auth(fdo_session):
+        return RedirectResponse("/admin/login", status_code=303)
+    lead = db.query(Lead).filter(Lead.id == lead_id).first()
+    if not lead:
+        return RedirectResponse("/admin/leads?err=Lead+no+encontrado", status_code=303)
+    return HTMLResponse(_lead_detail_html(lead, message=msg, error=err))
+
+
+@router.post("/admin/leads/{lead_id}/status")
+def admin_update_status(
+    lead_id: int,
+    new_status: str = Form(...),
+    db: Session = Depends(get_db),
+    fdo_session: str | None = Cookie(default=None),
+):
+    if not _is_auth(fdo_session):
+        return RedirectResponse("/admin/login", status_code=303)
+    if new_status not in _VALID_STATUSES:
+        return RedirectResponse(f"/admin/leads/{lead_id}?err=Estado+inválido", status_code=303)
+    lead = db.query(Lead).filter(Lead.id == lead_id).first()
+    if not lead:
+        return RedirectResponse("/admin/leads?err=Lead+no+encontrado", status_code=303)
+    lead.status = new_status
+    db.commit()
+    label = _STATUS_LABELS.get(new_status, new_status)
+    return RedirectResponse(f"/admin/leads/{lead_id}?msg=Estado+actualizado+a+{label}", status_code=303)
