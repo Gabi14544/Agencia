@@ -480,6 +480,16 @@ def _admin_html(db: Session, message: str = "", error: str = "") -> str:
     more = (f'<p style="text-align:center;color:#adb5bd;font-size:12px;padding:14px 0 4px;">'
             f'Mostrando 20 de {total_props} propiedades</p>') if total_props > 20 else ""
 
+    # ── Delete catalog button (only when active catalog exists) ──
+    delete_catalog_btn = ""
+    if active:
+        delete_catalog_btn = f"""<form method="post" action="/admin/catalog/delete" style="margin-left:auto;"
+            onsubmit="return confirm('¿Eliminar el catálogo activo y todas sus propiedades? Esta acción no se puede deshacer.')">
+          <button type="submit" style="padding:8px 16px;background:#fff;color:#c0392b;border:1.5px solid #ffc9c9;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;">
+            🗑 Borrar catálogo
+          </button>
+        </form>"""
+
     return f"""<!DOCTYPE html>
 <html lang="es">
 <head>
@@ -522,9 +532,10 @@ def _admin_html(db: Session, message: str = "", error: str = "") -> str:
 
   <!-- Upload -->
   <div class="card">
-    <div class="card-header">
+    <div class="card-header" style="display:flex;align-items:center;gap:12px;">
       <span class="icon">📂</span>
       <h2>Subir nuevo catálogo</h2>
+      {delete_catalog_btn}
     </div>
     <div class="card-body">
       <p style="font-size:13px;color:#868e96;margin-bottom:14px;">
@@ -851,6 +862,22 @@ async def admin_upload(
 
     msg = f"Catalogo+cargado+con+{len(properties)}+propiedades."
     return RedirectResponse(f"/admin?msg={msg}", status_code=303)
+
+
+@router.post("/admin/catalog/delete")
+def admin_catalog_delete(
+    db: Session = Depends(get_db),
+    fdo_session: str | None = Cookie(default=None),
+):
+    if not _is_auth(fdo_session):
+        return RedirectResponse("/admin/login", status_code=303)
+    active = db.query(CatalogUpload).filter(CatalogUpload.is_active == True).first()
+    if not active:
+        return RedirectResponse("/admin?err=No+hay+catálogo+activo+para+eliminar", status_code=303)
+    db.query(Property).filter(Property.catalog_id == active.id).delete(synchronize_session=False)
+    db.delete(active)
+    db.commit()
+    return RedirectResponse(f"/admin?msg={quote_plus('Catálogo eliminado correctamente')}", status_code=303)
 
 
 def _lead_detail_html(lead: Lead, message: str = "", error: str = "") -> str:
