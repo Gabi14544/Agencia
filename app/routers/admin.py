@@ -944,6 +944,12 @@ def _lead_detail_html(lead: Lead, message: str = "", error: str = "") -> str:
       <select name="new_status" class="filter-select">{status_options}</select>
       <button type="submit" class="btn-update">Actualizar estado</button>
     </form>
+    <form method="post" action="/admin/leads/{lead.id}/delete"
+          onsubmit="return confirm('¿Eliminar este lead y toda su conversación? Esta acción no se puede deshacer.')">
+      <button type="submit" style="padding:10px 18px;background:#fff;color:#c0392b;border:1.5px solid #ffc9c9;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;">
+        🗑 Eliminar
+      </button>
+    </form>
   </div>
 
   <!-- Qualification data -->
@@ -1249,3 +1255,19 @@ def admin_lead_edit_save(
 
     db.commit()
     return RedirectResponse(f"/admin/leads/{lead_id}?msg=Datos+actualizados", status_code=303)
+
+
+@router.post("/admin/leads/{lead_id}/delete")
+def admin_lead_delete(
+    lead_id: int,
+    db: Session = Depends(get_db),
+    fdo_session: str | None = Cookie(default=None),
+):
+    if not _is_auth(fdo_session):
+        return RedirectResponse("/admin/login", status_code=303)
+    lead = db.query(Lead).filter(Lead.id == lead_id).first()
+    if not lead:
+        return RedirectResponse("/admin/leads?err=Lead+no+encontrado", status_code=303)
+    db.delete(lead)
+    db.commit()
+    return RedirectResponse("/admin/leads?msg=Lead+eliminado+correctamente", status_code=303)
