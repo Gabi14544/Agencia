@@ -326,6 +326,16 @@ _STYLE = """
   .btn-update { padding:10px 18px; background:#e63946; color:#fff; border:none; border-radius:8px; font-size:13px; font-weight:700; cursor:pointer; transition:background .2s; }
   .btn-update:hover { background:#c1121f; }
 
+  /* ── CRM: Formulario de edición ── */
+  .edit-form .form-row { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px; }
+  .edit-form .form-field { display:flex; flex-direction:column; gap:6px; }
+  .edit-form label { font-size:12px; font-weight:600; color:#495057; }
+  .edit-form input[type=text], .edit-form input[type=number], .edit-form select { padding:10px 12px; border:1.5px solid #dee2e6; border-radius:8px; font-size:14px; outline:none; transition:border-color .2s; background:#fff; width:100%; }
+  .edit-form input:focus, .edit-form select:focus { border-color:#e63946; }
+  .btn-save { padding:12px 28px; background:#e63946; color:#fff; border:none; border-radius:8px; font-size:15px; font-weight:700; cursor:pointer; transition:background .2s; }
+  .btn-save:hover { background:#c1121f; }
+  @media (max-width:620px) { .edit-form .form-row { grid-template-columns:1fr; } }
+
   /* ── CRM: Notas manuales ── */
   .notes-form textarea { width:100%; padding:10px 12px; border:1.5px solid #dee2e6; border-radius:8px; font-size:13px; resize:vertical; min-height:80px; font-family:inherit; outline:none; transition:border-color .2s; }
   .notes-form textarea:focus { border-color:#e63946; }
@@ -928,6 +938,7 @@ def _lead_detail_html(lead: Lead, message: str = "", error: str = "") -> str:
   <!-- Action bar -->
   <div class="action-bar">
     <a href="/admin/leads" class="btn-back">← Volver</a>
+    <a href="/admin/leads/{lead.id}/edit" class="btn-filter">✏️ Editar datos</a>
     <a href="https://wa.me/{_esc(lead.phone_number)}" target="_blank" class="btn-whatsapp">💬 WhatsApp</a>
     <form method="post" action="/admin/leads/{lead.id}/status" class="status-form">
       <select name="new_status" class="filter-select">{status_options}</select>
@@ -971,6 +982,113 @@ def _lead_detail_html(lead: Lead, message: str = "", error: str = "") -> str:
       <div class="chat-wrap">
         {chat_html}
       </div>
+    </div>
+  </div>
+</main>
+</body>
+</html>"""
+
+
+def _lead_edit_html(lead: Lead, error: str = "") -> str:
+    alert = f'<div class="alert alert-error">❌ {_esc(error)}</div>' if error else ""
+
+    def sel(name, options, current):
+        """Build a <select> with the current value pre-selected."""
+        opts = ""
+        for val, lbl in options:
+            sel_attr = " selected" if current == val else ""
+            opts += f'<option value="{val}"{sel_attr}>{lbl}</option>'
+        return f'<select name="{name}" class="filter-select">{opts}</select>'
+
+    intent_sel = sel("intent", [("", "— Sin definir —"), ("buy", "Comprar"), ("rent", "Alquilar")], lead.intent or "")
+    type_sel   = sel("property_type", [
+        ("", "— Sin definir —"), ("house", "Casa"), ("apartment", "Departamento"),
+        ("commercial", "Local comercial"), ("land", "Terreno"), ("other", "Otro"),
+    ], lead.property_type or "")
+    timeline_sel = sel("timeline", [
+        ("", "— Sin definir —"), ("immediate", "Inmediato"),
+        ("1-3months", "1–3 meses"), ("3-6months", "3–6 meses"), ("6months+", "+6 meses"),
+    ], lead.timeline or "")
+    preappr_val = "" if lead.pre_approved is None else ("true" if lead.pre_approved else "false")
+    preappr_sel = sel("pre_approved", [("", "Sin respuesta"), ("true", "Sí ✅"), ("false", "No ❌")], preappr_val)
+
+    bmin = str(int(lead.budget_min)) if lead.budget_min else ""
+    bmax = str(int(lead.budget_max)) if lead.budget_max else ""
+
+    return f"""<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Editar lead — {_esc(lead.name or lead.phone_number)}</title>
+  {_STYLE}
+</head>
+<body>
+<header class="header">
+  <div class="header-brand">
+    <span class="emoji">🏠</span>
+    {_esc(settings.agency_name)}
+    <span class="header-badge">Admin</span>
+  </div>
+  <a href="/admin/logout" class="btn-logout">Cerrar sesión</a>
+</header>
+<main class="main">
+  {_nav_tabs_html("leads")}
+  {alert}
+
+  <div class="action-bar">
+    <a href="/admin/leads/{lead.id}" class="btn-back">← Volver al lead</a>
+    <h2 style="font-size:16px;font-weight:700;color:#1a1a2e;">Editar datos de {_esc(lead.name or lead.phone_number)}</h2>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><span class="icon">✏️</span><h2>Datos de cualificación</h2></div>
+    <div class="card-body">
+      <form method="post" action="/admin/leads/{lead.id}/edit" class="edit-form">
+        <div class="form-row">
+          <div class="form-field">
+            <label>Nombre</label>
+            <input type="text" name="name" value="{_esc(lead.name or '')}" placeholder="Nombre del cliente">
+          </div>
+          <div class="form-field">
+            <label>Intención</label>
+            {intent_sel}
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-field">
+            <label>Tipo de propiedad</label>
+            {type_sel}
+          </div>
+          <div class="form-field">
+            <label>Zona / Barrio</label>
+            <input type="text" name="location" value="{_esc(lead.location or '')}" placeholder="Ej: Rawson, Capital">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-field">
+            <label>Presupuesto mínimo (USD)</label>
+            <input type="number" name="budget_min" value="{bmin}" placeholder="0">
+          </div>
+          <div class="form-field">
+            <label>Presupuesto máximo (USD)</label>
+            <input type="number" name="budget_max" value="{bmax}" placeholder="0">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-field">
+            <label>Plazo de mudanza</label>
+            {timeline_sel}
+          </div>
+          <div class="form-field">
+            <label>Preaprobación bancaria</label>
+            {preappr_sel}
+          </div>
+        </div>
+        <div style="margin-top:8px;">
+          <button type="submit" class="btn-save">Guardar cambios</button>
+        </div>
+      </form>
     </div>
   </div>
 </main>
@@ -1052,3 +1170,82 @@ def admin_save_note(
         lead.notes = "[Asesor] " + note
     db.commit()
     return RedirectResponse(f"/admin/leads/{lead_id}?msg=Nota+guardada", status_code=303)
+
+
+@router.get("/admin/leads/{lead_id}/edit", response_class=HTMLResponse)
+def admin_lead_edit_page(
+    lead_id: int,
+    err: str = "",
+    db: Session = Depends(get_db),
+    fdo_session: str | None = Cookie(default=None),
+):
+    if not _is_auth(fdo_session):
+        return RedirectResponse("/admin/login", status_code=303)
+    lead = db.query(Lead).filter(Lead.id == lead_id).first()
+    if not lead:
+        return RedirectResponse("/admin/leads?err=Lead+no+encontrado", status_code=303)
+    return HTMLResponse(_lead_edit_html(lead, error=err))
+
+
+@router.post("/admin/leads/{lead_id}/edit")
+def admin_lead_edit_save(
+    lead_id: int,
+    name: str = Form(default=""),
+    intent: str = Form(default=""),
+    property_type: str = Form(default=""),
+    budget_min: str = Form(default=""),
+    budget_max: str = Form(default=""),
+    location: str = Form(default=""),
+    timeline: str = Form(default=""),
+    pre_approved: str = Form(default=""),
+    db: Session = Depends(get_db),
+    fdo_session: str | None = Cookie(default=None),
+):
+    if not _is_auth(fdo_session):
+        return RedirectResponse("/admin/login", status_code=303)
+    lead = db.query(Lead).filter(Lead.id == lead_id).first()
+    if not lead:
+        return RedirectResponse("/admin/leads?err=Lead+no+encontrado", status_code=303)
+
+    if name.strip():
+        lead.name = name.strip()
+    if intent in ("buy", "rent"):
+        lead.intent = intent
+    elif intent == "":
+        lead.intent = None
+    if property_type in ("house", "apartment", "commercial", "land", "other"):
+        lead.property_type = property_type
+    elif property_type == "":
+        lead.property_type = None
+    if location.strip():
+        lead.location = location.strip()
+    elif location == "":
+        lead.location = None
+    if timeline in ("immediate", "1-3months", "3-6months", "6months+"):
+        lead.timeline = timeline
+    elif timeline == "":
+        lead.timeline = None
+    if pre_approved == "true":
+        lead.pre_approved = True
+    elif pre_approved == "false":
+        lead.pre_approved = False
+    elif pre_approved == "":
+        lead.pre_approved = None
+    try:
+        lead.budget_min = float(budget_min) if budget_min.strip() else None
+    except ValueError:
+        pass
+    try:
+        lead.budget_max = float(budget_max) if budget_max.strip() else None
+    except ValueError:
+        pass
+
+    # Recalculate score if lead was already scored
+    if lead.status in ("qualified", "notified"):
+        from app.agent.scorer import score_lead
+        score, category = score_lead(lead)
+        lead.score = score
+        lead.category = category
+
+    db.commit()
+    return RedirectResponse(f"/admin/leads/{lead_id}?msg=Datos+actualizados", status_code=303)
