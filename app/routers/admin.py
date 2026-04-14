@@ -574,6 +574,178 @@ def _admin_html(db: Session, message: str = "", error: str = "") -> str:
 </html>"""
 
 
+def _leads_html(
+    db: Session,
+    page: int = 1,
+    category: str | None = None,
+    status: str | None = None,
+    q: str | None = None,
+    message: str = "",
+    error: str = "",
+) -> str:
+    PAGE_SIZE = 20
+
+    # ── Stats cards ──
+    total = db.query(Lead).count()
+    hot   = db.query(Lead).filter(Lead.category == "hot").count()
+    warm  = db.query(Lead).filter(Lead.category == "warm").count()
+    cold  = db.query(Lead).filter(Lead.category == "cold").count()
+
+    # ── Filtered query ──
+    qry = db.query(Lead)
+    if category:
+        qry = qry.filter(Lead.category == category)
+    if status:
+        qry = qry.filter(Lead.status == status)
+    if q:
+        p = f"%{q}%"
+        qry = qry.filter((Lead.name.ilike(p)) | (Lead.phone_number.ilike(p)))
+
+    filtered_total = qry.count()
+    leads = qry.order_by(Lead.created_at.desc()).offset((page - 1) * PAGE_SIZE).limit(PAGE_SIZE).all()
+    total_pages = max(1, (filtered_total + PAGE_SIZE - 1) // PAGE_SIZE)
+
+    # ── Alert ──
+    alert = ""
+    if message:
+        alert = f'<div class="alert alert-success">✅ {_esc(message)}</div>'
+    elif error:
+        alert = f'<div class="alert alert-error">❌ {_esc(error)}</div>'
+
+    # ── Table rows ──
+    rows = ""
+    for lead in leads:
+        cat_cls = f"badge badge-{lead.category}" if lead.category else "badge badge-inactive"
+        cat_lbl = _CAT_LABELS.get(lead.category or "", lead.category or "—")
+        st_cls  = f"badge badge-{lead.status}" if lead.status else "badge badge-inactive"
+        st_lbl  = _STATUS_LABELS.get(lead.status or "", lead.status or "—")
+        score_html = (
+            f'<span class="score-pill {_score_class(lead.score)}">{lead.score}</span>'
+            if lead.score else "—"
+        )
+        budget = _fmt_budget(lead.budget_min, lead.budget_max)
+        intent = _INTENT_MAP.get(lead.intent or "", lead.intent or "—")
+        ptype  = _TYPE_MAP.get(lead.property_type or "", lead.property_type or "—")
+        fecha  = lead.created_at.strftime("%d/%m/%Y") if lead.created_at else "—"
+        rows += f"""<tr class="clickable" onclick="location.href='/admin/leads/{lead.id}'">
+          <td><strong>{_esc(lead.name or "—")}</strong></td>
+          <td style="color:#868e96;">+{_esc(lead.phone_number)}</td>
+          <td>{_esc(intent)}</td>
+          <td>{_esc(ptype)}</td>
+          <td>{_esc(budget)}</td>
+          <td>{score_html}</td>
+          <td><span class="{cat_cls}">{cat_lbl}</span></td>
+          <td><span class="{st_cls}">{st_lbl}</span></td>
+          <td style="color:#868e96;">{fecha}</td>
+        </tr>"""
+    if not rows:
+        rows = '<tr class="empty-row"><td colspan="9">No hay leads que coincidan con los filtros.</td></tr>'
+
+    # ── Pagination ──
+    base_qs = _qs(category=category, status=status, q=q)
+    prev_url = f"/admin/leads{_qs(page=page-1, category=category, status=status, q=q)}"
+    next_url = f"/admin/leads{_qs(page=page+1, category=category, status=status, q=q)}"
+    prev_cls = "page-btn" if page > 1 else "page-btn disabled"
+    next_cls = "page-btn" if page < total_pages else "page-btn disabled"
+    pagination = f"""<div class="pagination">
+      <a href="{prev_url}" class="{prev_cls}">← Anterior</a>
+      <span class="page-info">Página {page} de {total_pages} · {filtered_total} leads</span>
+      <a href="{next_url}" class="{next_cls}">Siguiente →</a>
+    </div>""" if filtered_total > 0 else ""
+
+    # ── Filter selects ──
+    def opt(val, lbl, cur):
+        sel = " selected" if cur == val else ""
+        return f'<option value="{val}"{sel}>{lbl}</option>'
+
+    cat_opts = (
+        opt("", "Todas las categorías", category)
+        + opt("hot", "🔥 HOT", category)
+        + opt("warm", "🌡️ WARM", category)
+        + opt("cold", "❄️ COLD", category)
+    )
+    st_opts = (
+        opt("", "Todos los estados", status)
+        + opt("qualifying", "Calificando", status)
+        + opt("qualified", "Calificado", status)
+        + opt("notified", "Notificado", status)
+        + opt("contacted", "Contactado", status)
+        + opt("won", "Ganado", status)
+        + opt("lost", "Perdido", status)
+    )
+    q_val = _esc(q or "")
+    export_url = f"/leads/export{_qs(category=category)}"
+
+    return f"""<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Leads CRM — El Filtro de Oro</title>
+  {_STYLE}
+</head>
+<body>
+<header class="header">
+  <div class="header-brand">
+    <span class="emoji">🏠</span>
+    {_esc(settings.agency_name)}
+    <span class="header-badge">Admin</span>
+  </div>
+  <a href="/admin/logout" class="btn-logout">Cerrar sesión</a>
+</header>
+<main class="main">
+  {_nav_tabs_html("leads")}
+  {alert}
+
+  <!-- Stats -->
+  <div class="stats stats-4">
+    <div class="stat-card">
+      <div class="stat-value">{total}</div>
+      <div class="stat-label">Total leads</div>
+    </div>
+    <div class="stat-card" style="border-top-color:#e63946;">
+      <div class="stat-value" style="color:#e63946;">{hot}</div>
+      <div class="stat-label">🔥 HOT</div>
+    </div>
+    <div class="stat-card" style="border-top-color:#f59f00;">
+      <div class="stat-value" style="color:#f59f00;">{warm}</div>
+      <div class="stat-label">🌡️ WARM</div>
+    </div>
+    <div class="stat-card" style="border-top-color:#1864ab;">
+      <div class="stat-value" style="color:#1864ab;">{cold}</div>
+      <div class="stat-label">❄️ COLD</div>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <form method="get" action="/admin/leads">
+    <div class="filters-bar">
+      <select name="category" class="filter-select">{cat_opts}</select>
+      <select name="status" class="filter-select">{st_opts}</select>
+      <input name="q" class="filter-input" placeholder="Buscar por nombre o teléfono" value="{q_val}">
+      <button type="submit" class="btn-filter">Filtrar</button>
+      <a href="{_esc(export_url)}" class="btn-export">⬇ Exportar CSV</a>
+    </div>
+  </form>
+
+  <!-- Table -->
+  <div class="card">
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr>
+          <th>Nombre</th><th>Teléfono</th><th>Intención</th><th>Tipo</th>
+          <th>Presupuesto</th><th>Score</th><th>Categoría</th><th>Estado</th><th>Fecha</th>
+        </tr></thead>
+        <tbody>{rows}</tbody>
+      </table>
+      {pagination}
+    </div>
+  </div>
+</main>
+</body>
+</html>"""
+
+
 # ── Routes ────────────────────────────────────────────────────────────────────
 
 @router.get("/admin/login", response_class=HTMLResponse)
@@ -662,3 +834,20 @@ async def admin_upload(
 
     msg = f"Catalogo+cargado+con+{len(properties)}+propiedades."
     return RedirectResponse(f"/admin?msg={msg}", status_code=303)
+
+
+@router.get("/admin/leads", response_class=HTMLResponse)
+def admin_leads(
+    page: int = 1,
+    category: str | None = None,
+    status: str | None = None,
+    q: str | None = None,
+    msg: str = "",
+    err: str = "",
+    db: Session = Depends(get_db),
+    fdo_session: str | None = Cookie(default=None),
+):
+    if not _is_auth(fdo_session):
+        return RedirectResponse("/admin/login", status_code=303)
+    page = max(1, page)
+    return HTMLResponse(_leads_html(db, page=page, category=category, status=status, q=q, message=msg, error=err))
