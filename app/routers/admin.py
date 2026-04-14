@@ -326,6 +326,12 @@ _STYLE = """
   .btn-update { padding:10px 18px; background:#e63946; color:#fff; border:none; border-radius:8px; font-size:13px; font-weight:700; cursor:pointer; transition:background .2s; }
   .btn-update:hover { background:#c1121f; }
 
+  /* ── CRM: Notas manuales ── */
+  .notes-form textarea { width:100%; padding:10px 12px; border:1.5px solid #dee2e6; border-radius:8px; font-size:13px; resize:vertical; min-height:80px; font-family:inherit; outline:none; transition:border-color .2s; }
+  .notes-form textarea:focus { border-color:#e63946; }
+  .notes-form .btn-save-note { margin-top:10px; padding:9px 20px; background:#1a1a2e; color:#fff; border:none; border-radius:8px; font-size:13px; font-weight:600; cursor:pointer; transition:background .2s; }
+  .notes-form .btn-save-note:hover { background:#16213e; }
+
   /* ── CRM: Responsive ── */
   @media (max-width: 620px) {
     .stats-4 { grid-template-columns:repeat(2, 1fr); }
@@ -871,7 +877,15 @@ def _lead_detail_html(lead: Lead, message: str = "", error: str = "") -> str:
     )
     notes_html = ""
     if lead.notes:
-        notes_html = f'<div style="margin-top:16px;padding:12px 16px;background:#fff9db;border-left:3px solid #fcc419;border-radius:4px;font-size:13px;color:#495057;">{_esc(lead.notes)}</div>'
+        notes_html = f'<div style="margin-top:16px;padding:12px 16px;background:#fff9db;border-left:3px solid #fcc419;border-radius:4px;font-size:13px;color:#495057;white-space:pre-wrap;">{_esc(lead.notes)}</div>'
+
+    notes_form_html = f"""<div style="margin-top:20px;">
+  <p style="font-size:11px;font-weight:700;color:#868e96;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;">Agregar nota</p>
+  <form method="post" action="/admin/leads/{lead.id}/notes" class="notes-form">
+    <textarea name="note_text" placeholder="Ej: Llamé el lunes, interesado en la propiedad de Rawson..."></textarea>
+    <button type="submit" class="btn-save-note">Guardar nota</button>
+  </form>
+</div>"""
 
     # ── Status select ──
     status_options = "".join(
@@ -943,6 +957,7 @@ def _lead_detail_html(lead: Lead, message: str = "", error: str = "") -> str:
         <span style="font-size:12px;color:#adb5bd;margin-left:auto;">Creado {created}</span>
       </div>
       {notes_html}
+      {notes_form_html}
     </div>
   </div>
 
@@ -1014,3 +1029,26 @@ def admin_update_status(
     db.commit()
     label = _STATUS_LABELS.get(new_status, new_status)
     return RedirectResponse(f"/admin/leads/{lead_id}?msg=Estado+actualizado+a+{label}", status_code=303)
+
+
+@router.post("/admin/leads/{lead_id}/notes")
+def admin_save_note(
+    lead_id: int,
+    note_text: str = Form(...),
+    db: Session = Depends(get_db),
+    fdo_session: str | None = Cookie(default=None),
+):
+    if not _is_auth(fdo_session):
+        return RedirectResponse("/admin/login", status_code=303)
+    lead = db.query(Lead).filter(Lead.id == lead_id).first()
+    if not lead:
+        return RedirectResponse("/admin/leads?err=Lead+no+encontrado", status_code=303)
+    note = note_text.strip()
+    if not note:
+        return RedirectResponse(f"/admin/leads/{lead_id}?err=La+nota+no+puede+estar+vacía", status_code=303)
+    if lead.notes:
+        lead.notes = lead.notes + "\n\n---\n[Asesor] " + note
+    else:
+        lead.notes = "[Asesor] " + note
+    db.commit()
+    return RedirectResponse(f"/admin/leads/{lead_id}?msg=Nota+guardada", status_code=303)
