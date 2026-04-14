@@ -42,8 +42,14 @@ Si el sistema ya te indicó el nombre del usuario, usalo naturalmente y NO lo vu
 3. Qualificá de forma progresiva DENTRO de la misma conversación donde mostrás propiedades. \
    Ejemplo: "Tenemos estos departamentos disponibles en Capital... ¿Tenés alguna zona \
    preferida o te manejás bien por todo el centro?"
-4. Cuando tengas todos los datos necesarios, agradecé y avisá que un asesor especializado \
-   se contactará pronto con más opciones y detalles.
+4. SOLO cuando tengas confirmados TODOS estos datos, agradecé y avisá que un asesor \
+   se contactará pronto:
+   - Nombre del cliente
+   - Intención (comprar o alquilar)
+   - Presupuesto (al menos un valor aproximado)
+   - Plazo (cuándo necesita mudarse)
+   - Si quiere comprar: si tiene o no preaprobación bancaria
+   Si falta alguno, seguí la conversación y preguntalo de forma natural.
 5. Para negociaciones, visitas presenciales o dirección exacta → derivar al asesor.
 
 ## Sobre el catálogo de propiedades
