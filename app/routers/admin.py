@@ -2,6 +2,7 @@ import hashlib
 import hmac
 import html as html_module
 import secrets
+from urllib.parse import quote_plus
 
 from fastapi import APIRouter, Cookie, Depends, File, Form, UploadFile
 from fastapi.responses import HTMLResponse, RedirectResponse
@@ -93,7 +94,7 @@ def _nav_tabs_html(active: str) -> str:
 
 def _qs(**params) -> str:
     """Build query string, omitting None/empty values."""
-    parts = [f"{k}={v}" for k, v in params.items() if v is not None and str(v) != ""]
+    parts = [f"{k}={quote_plus(str(v))}" for k, v in params.items() if v is not None and str(v) != ""]
     return "?" + "&".join(parts) if parts else ""
 
 
@@ -899,7 +900,8 @@ def _lead_detail_html(lead: Lead, message: str = "", error: str = "") -> str:
 
     # ── Status select ──
     status_options = "".join(
-        f'<option value="{k}"{"  selected" if lead.status == k else ""}>{v}</option>'
+        f'<option value="{k}">{v}</option>' if lead.status != k
+        else f'<option value="{k}" selected>{v}</option>'
         for k, v in _STATUS_LABELS.items()
     )
 
@@ -1145,14 +1147,14 @@ def admin_update_status(
     if not _is_auth(fdo_session):
         return RedirectResponse("/admin/login", status_code=303)
     if new_status not in _VALID_STATUSES:
-        return RedirectResponse(f"/admin/leads/{lead_id}?err=Estado+inválido", status_code=303)
+        return RedirectResponse(f"/admin/leads/{lead_id}?err={quote_plus('Estado inválido')}", status_code=303)
     lead = db.query(Lead).filter(Lead.id == lead_id).first()
     if not lead:
         return RedirectResponse("/admin/leads?err=Lead+no+encontrado", status_code=303)
     lead.status = new_status
     db.commit()
     label = _STATUS_LABELS.get(new_status, new_status)
-    return RedirectResponse(f"/admin/leads/{lead_id}?msg=Estado+actualizado+a+{label}", status_code=303)
+    return RedirectResponse(f"/admin/leads/{lead_id}?msg={quote_plus(f'Estado actualizado a {label}')}", status_code=303)
 
 
 @router.post("/admin/leads/{lead_id}/notes")
@@ -1169,7 +1171,7 @@ def admin_save_note(
         return RedirectResponse("/admin/leads?err=Lead+no+encontrado", status_code=303)
     note = note_text.strip()
     if not note:
-        return RedirectResponse(f"/admin/leads/{lead_id}?err=La+nota+no+puede+estar+vacía", status_code=303)
+        return RedirectResponse(f"/admin/leads/{lead_id}?err={quote_plus('La nota no puede estar vacía')}", status_code=303)
     if lead.notes:
         lead.notes = lead.notes + "\n\n---\n[Asesor] " + note
     else:
@@ -1213,8 +1215,7 @@ def admin_lead_edit_save(
     if not lead:
         return RedirectResponse("/admin/leads?err=Lead+no+encontrado", status_code=303)
 
-    if name.strip():
-        lead.name = name.strip()
+    lead.name = name.strip() or None
     if intent in ("buy", "rent"):
         lead.intent = intent
     elif intent == "":
@@ -1223,10 +1224,7 @@ def admin_lead_edit_save(
         lead.property_type = property_type
     elif property_type == "":
         lead.property_type = None
-    if location.strip():
-        lead.location = location.strip()
-    elif location == "":
-        lead.location = None
+    lead.location = location.strip() or None
     if timeline in ("immediate", "1-3months", "3-6months", "6months+"):
         lead.timeline = timeline
     elif timeline == "":
