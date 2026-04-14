@@ -465,14 +465,17 @@ def _admin_html(db: Session, message: str = "", error: str = "") -> str:
     prop_rows = ""
     for p in props:
         price_str = f"${p.price:,.0f} {_esc(p.currency)}" if p.price else "—"
-        avail = "✅" if p.is_available else "❌"
+        avail_icon = "✅" if p.is_available else "❌"
+        avail_title = "Disponible — clic para marcar como no disponible" if p.is_available else "No disponible — clic para marcar como disponible"
         prop_rows += f"""<tr>
           <td>{_esc(_type_map.get(p.property_type or "", p.property_type or "—"))}</td>
           <td>{_esc(p.zone or "—")}</td>
           <td>{price_str}</td>
           <td>{p.bedrooms or "—"}</td>
           <td>{f"{p.size_m2:.0f} m²" if p.size_m2 else "—"}</td>
-          <td>{avail}</td>
+          <td><form method="post" action="/admin/catalog/property/{p.id}/availability" style="display:inline;margin:0;">
+            <button type="submit" title="{avail_title}" style="background:none;border:none;cursor:pointer;font-size:16px;padding:2px 6px;border-radius:4px;" onmouseover="this.style.background='#f8f9fa'" onmouseout="this.style.background='none'">{avail_icon}</button>
+          </form></td>
         </tr>"""
     if not prop_rows:
         prop_rows = '<tr class="empty-row"><td colspan="6">Sin propiedades. Subí un catálogo primero.</td></tr>'
@@ -878,6 +881,23 @@ def admin_catalog_delete(
     db.delete(active)
     db.commit()
     return RedirectResponse(f"/admin?msg={quote_plus('Catálogo eliminado correctamente')}", status_code=303)
+
+
+@router.post("/admin/catalog/property/{property_id}/availability")
+def admin_toggle_property_availability(
+    property_id: int,
+    db: Session = Depends(get_db),
+    fdo_session: str | None = Cookie(default=None),
+):
+    if not _is_auth(fdo_session):
+        return RedirectResponse("/admin/login", status_code=303)
+    prop = db.query(Property).filter(Property.id == property_id).first()
+    if not prop:
+        return RedirectResponse(f"/admin?err={quote_plus('Propiedad no encontrada')}", status_code=303)
+    prop.is_available = not prop.is_available
+    db.commit()
+    status_msg = "disponible" if prop.is_available else "no disponible"
+    return RedirectResponse(f"/admin?msg={quote_plus(f'Propiedad marcada como {status_msg}')}", status_code=303)
 
 
 def _lead_detail_html(lead: Lead, message: str = "", error: str = "") -> str:

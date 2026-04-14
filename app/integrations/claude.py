@@ -42,10 +42,12 @@ def get_response(conversation_history: list[dict], catalog_context: str = "") ->
     system = SYSTEM_PROMPT
     if catalog_context:
         system += (
-            "\n\n## Propiedades disponibles en catálogo\n"
+            "\n\n## Propiedades disponibles en catálogo (LISTA VIGENTE Y COMPLETA)\n"
             + catalog_context
-            + "\nMencioná estas propiedades cuando el usuario pregunte sobre disponibilidad o busque opciones. "
-            "Nunca inventes datos que no estén en el catálogo."
+            + "\n\n**REGLA ABSOLUTA:** Esta es la lista COMPLETA y ACTUAL del catálogo. "
+            "Si en la conversación anterior mencionaste propiedades que NO aparecen en esta lista, "
+            "esas propiedades ya NO están disponibles — no las repitas ni las menciones. "
+            "Solo podés mostrar propiedades que estén en esta lista. Nunca inventes datos."
         )
 
     messages = [{"role": m["role"], "content": m["content"]} for m in conversation_history]
