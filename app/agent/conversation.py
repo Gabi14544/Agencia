@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 from app.agent.scorer import is_qualification_complete, score_lead
 from app.integrations import claude as gemini_client  # Claude como motor de IA
 from app.integrations.email_notifier import send_hot_lead_email
-from app.integrations.evolution import notify_agent, send_text
+from app.integrations.evolution import send_text
 from app.models.lead import Lead, Message
 from app.models.property import CatalogUpload, Property
 
@@ -167,11 +167,10 @@ async def process_message(db: Session, phone_number: str, user_text: str, push_n
 
         if category == "hot":
             try:
-                await notify_agent(lead)
                 send_hot_lead_email(lead)
                 lead.status = "notified"
                 db.commit()
             except Exception as exc:
-                logger.error("Failed to notify agent for lead %s: %s", lead.id, exc)
+                logger.error("Failed to send HOT lead email for lead %s: %s", lead.id, exc)
 
     await send_text(phone_number, reply_text)
