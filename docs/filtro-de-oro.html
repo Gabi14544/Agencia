@@ -3,654 +3,1105 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>El Filtro de Oro — Documento Informativo</title>
+<title>El Filtro de Oro — Informe de Producto</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
 <style>
-  /* ── Reset & base ── */
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    font-family: 'Segoe UI', Arial, sans-serif;
-    background: #f4f6fb;
-    color: #222;
-    line-height: 1.7;
-  }
 
-  /* ── Page wrapper ── */
-  .page { max-width: 960px; margin: 0 auto; padding: 0 24px 80px; }
+/* ── Variables ── */
+:root {
+  --red:        #e63946;
+  --red-light:  #fff0f1;
+  --red-mid:    #ffd6d9;
+  --navy:       #1a1a2e;
+  --navy-mid:   #16213e;
+  --slate:      #495057;
+  --muted:      #868e96;
+  --line:       #dee2e6;
+  --bg:         #f5f6fa;
+  --white:      #ffffff;
+  --green:      #2d6a4f;
+  --green-bg:   #d8f3dc;
+  --amber:      #b45309;
+  --amber-bg:   #fef3c7;
+  --blue:       #1d4ed8;
+  --blue-bg:    #dbeafe;
+  --shadow-sm:  0 1px 4px rgba(0,0,0,.07);
+  --shadow-md:  0 4px 20px rgba(0,0,0,.09);
+  --shadow-lg:  0 8px 40px rgba(0,0,0,.13);
+  --r:          12px;
+  --r-sm:       8px;
+}
 
-  /* ── Cover ── */
-  .cover {
-    background: linear-gradient(135deg, #1a1a2e 0%, #e63946 100%);
-    border-radius: 0 0 40px 40px;
-    padding: 70px 40px 60px;
-    text-align: center;
-    color: #fff;
-    margin-bottom: 60px;
-  }
-  .cover-icon { font-size: 72px; display: block; margin-bottom: 16px; }
-  .cover h1 { font-size: 42px; font-weight: 800; letter-spacing: -1px; }
-  .cover .tagline {
-    font-size: 20px; font-weight: 400; opacity: .88;
-    margin-top: 10px; margin-bottom: 30px;
-  }
-  .cover .subtitle {
-    display: inline-block; background: rgba(255,255,255,.18);
-    border: 1.5px solid rgba(255,255,255,.35);
-    border-radius: 50px; padding: 8px 24px;
-    font-size: 14px; letter-spacing: .5px;
-  }
+/* ── Reset ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-  /* ── Section titles ── */
-  .section { margin-bottom: 60px; }
-  .section-title {
-    font-size: 26px; font-weight: 800; color: #1a1a2e;
-    border-left: 5px solid #e63946;
-    padding-left: 16px; margin-bottom: 24px;
-  }
-  .section-intro {
-    font-size: 16px; color: #444; max-width: 720px; margin-bottom: 28px;
-  }
+body {
+  font-family: 'Inter', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--navy);
+  font-size: 15px;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+}
 
-  /* ── Cards ── */
-  .card {
-    background: #fff; border-radius: 16px;
-    box-shadow: 0 2px 16px rgba(0,0,0,.07);
-    padding: 28px 32px; margin-bottom: 20px;
-  }
-  .card-title {
-    font-size: 17px; font-weight: 700; color: #1a1a2e; margin-bottom: 10px;
-  }
-  .card p { font-size: 15px; color: #555; }
+/* ── Wrapper ── */
+.doc { max-width: 900px; margin: 0 auto; padding: 0 24px 80px; }
 
-  /* ── Problem/Solution split ── */
-  .ps-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-  .ps-card {
-    border-radius: 16px; padding: 28px;
-  }
-  .ps-problem { background: #fff3f3; border: 2px solid #ffd6d6; }
-  .ps-solution { background: #f0fff4; border: 2px solid #b2f5c8; }
-  .ps-card h3 { font-size: 16px; font-weight: 800; margin-bottom: 12px; }
-  .ps-problem h3 { color: #c0392b; }
-  .ps-solution h3 { color: #27ae60; }
-  .ps-card ul { padding-left: 18px; }
-  .ps-card li { font-size: 14px; color: #444; margin-bottom: 6px; }
+/* ════════════════════════════════════
+   PORTADA
+════════════════════════════════════ */
+.cover {
+  background: var(--navy);
+  border-radius: 0 0 32px 32px;
+  padding: 0;
+  margin-bottom: 56px;
+  overflow: hidden;
+  position: relative;
+}
+.cover-stripe {
+  height: 8px;
+  background: linear-gradient(90deg, var(--red) 0%, #ff6b6b 50%, var(--red) 100%);
+}
+.cover-body {
+  padding: 64px 56px 56px;
+  position: relative;
+}
+/* decorative circles */
+.cover-body::before {
+  content: '';
+  position: absolute; top: -60px; right: -60px;
+  width: 280px; height: 280px;
+  border-radius: 50%;
+  background: rgba(230,57,70,.12);
+}
+.cover-body::after {
+  content: '';
+  position: absolute; bottom: -40px; right: 80px;
+  width: 160px; height: 160px;
+  border-radius: 50%;
+  background: rgba(230,57,70,.07);
+}
+.cover-label {
+  display: inline-block;
+  background: var(--red);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  padding: 5px 14px;
+  border-radius: 50px;
+  margin-bottom: 24px;
+}
+.cover h1 {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 52px;
+  font-weight: 800;
+  color: #fff;
+  line-height: 1.1;
+  margin-bottom: 16px;
+  position: relative; z-index: 1;
+}
+.cover h1 span { color: var(--red); }
+.cover-desc {
+  font-size: 17px;
+  color: rgba(255,255,255,.72);
+  max-width: 520px;
+  margin-bottom: 40px;
+  position: relative; z-index: 1;
+}
+.cover-meta {
+  display: flex;
+  gap: 32px;
+  flex-wrap: wrap;
+  position: relative; z-index: 1;
+}
+.cover-meta-item {
+  display: flex; flex-direction: column;
+}
+.cover-meta-item .label {
+  font-size: 10px; font-weight: 700;
+  letter-spacing: 1.5px; text-transform: uppercase;
+  color: rgba(255,255,255,.45);
+  margin-bottom: 3px;
+}
+.cover-meta-item .value {
+  font-size: 14px; font-weight: 600;
+  color: rgba(255,255,255,.9);
+}
+.cover-icon-wrap {
+  position: absolute; right: 56px; top: 50%;
+  transform: translateY(-50%);
+  font-size: 96px; opacity: .18;
+  z-index: 0; user-select: none;
+}
 
-  /* ── Flow diagram ── */
-  .flow {
-    display: flex; align-items: center; flex-wrap: wrap;
-    gap: 0; justify-content: center; margin: 10px 0 30px;
-  }
-  .flow-step {
-    display: flex; flex-direction: column; align-items: center;
-    text-align: center; width: 130px;
-  }
-  .flow-circle {
-    width: 72px; height: 72px; border-radius: 50%;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 28px; margin-bottom: 10px;
-    box-shadow: 0 4px 12px rgba(0,0,0,.12);
-  }
-  .flow-step span { font-size: 12px; font-weight: 600; color: #333; line-height: 1.3; }
-  .flow-arrow {
-    font-size: 22px; color: #adb5bd; margin: 0 4px; padding-bottom: 30px;
-  }
-  .fc-1 { background: #25d366; }
-  .fc-2 { background: #e63946; }
-  .fc-3 { background: #f4a261; }
-  .fc-4 { background: #457b9d; }
-  .fc-5 { background: #2a9d8f; }
+/* ════════════════════════════════════
+   TABLA DE CONTENIDOS
+════════════════════════════════════ */
+.toc-wrap {
+  background: var(--white);
+  border: 1.5px solid var(--line);
+  border-radius: var(--r);
+  padding: 32px 36px;
+  margin-bottom: 56px;
+  box-shadow: var(--shadow-sm);
+}
+.toc-title {
+  font-size: 11px; font-weight: 700;
+  letter-spacing: 2px; text-transform: uppercase;
+  color: var(--muted); margin-bottom: 20px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.toc-list { list-style: none; }
+.toc-list li {
+  display: flex; align-items: center;
+  padding: 7px 0;
+  border-bottom: 1px dashed #eee;
+  font-size: 14px;
+}
+.toc-list li:last-child { border-bottom: none; }
+.toc-num {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 24px; height: 24px;
+  background: var(--red);
+  color: #fff; border-radius: 50%;
+  font-size: 11px; font-weight: 700;
+  margin-right: 14px; flex-shrink: 0;
+}
+.toc-list li span { color: var(--slate); }
+.toc-dots {
+  flex: 1; border-bottom: 2px dotted #ddd;
+  margin: 0 12px; position: relative; top: -2px;
+}
 
-  /* ── Chat mockup ── */
-  .chat-mock {
-    background: #ece5dd;
-    border-radius: 16px; padding: 20px;
-    max-width: 420px; margin: 0 auto 20px;
-  }
-  .chat-header {
-    background: #075e54; color: #fff;
-    border-radius: 12px 12px 0 0; padding: 10px 16px;
-    font-size: 14px; font-weight: 700; margin: -20px -20px 16px;
-    display: flex; align-items: center; gap: 10px;
-  }
-  .chat-header .wa-icon { font-size: 20px; }
-  .bubble { border-radius: 12px; padding: 10px 14px; margin-bottom: 8px; font-size: 13px; max-width: 85%; }
-  .bubble-user { background: #dcf8c6; margin-left: auto; text-align: right; border-radius: 12px 12px 0 12px; }
-  .bubble-agent { background: #fff; margin-right: auto; border-radius: 12px 12px 12px 0; }
-  .bubble-agent strong { color: #e63946; }
-  .bubble-time { font-size: 10px; color: #aaa; display: block; margin-top: 3px; }
+/* ════════════════════════════════════
+   SECTION HEADERS
+════════════════════════════════════ */
+.section { margin-bottom: 64px; }
 
-  /* ── Score table ── */
-  .score-table { width: 100%; border-collapse: collapse; font-size: 14px; }
-  .score-table th {
-    background: #1a1a2e; color: #fff;
-    padding: 10px 14px; text-align: left; font-weight: 600;
-  }
-  .score-table td { padding: 10px 14px; border-bottom: 1px solid #f0f0f0; }
-  .score-table tr:last-child td { border-bottom: none; }
-  .score-table tr:hover td { background: #fafafa; }
-  .pts { font-weight: 700; color: #e63946; }
+.section-header {
+  display: flex; align-items: flex-start; gap: 18px;
+  margin-bottom: 28px;
+  padding-bottom: 20px;
+  border-bottom: 2px solid var(--line);
+}
+.section-num {
+  display: flex; align-items: center; justify-content: center;
+  width: 44px; height: 44px;
+  background: var(--red);
+  color: #fff; border-radius: var(--r-sm);
+  font-size: 18px; font-weight: 800;
+  flex-shrink: 0; margin-top: 2px;
+}
+.section-info { flex: 1; }
+.section-label {
+  font-size: 10px; font-weight: 700;
+  letter-spacing: 2px; text-transform: uppercase;
+  color: var(--muted); margin-bottom: 4px;
+}
+.section-title {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 26px; font-weight: 700;
+  color: var(--navy); line-height: 1.2;
+}
+.section-intro {
+  font-size: 15px; color: var(--slate);
+  max-width: 720px; margin-bottom: 28px;
+  padding: 16px 20px;
+  background: #f8f9fc;
+  border-left: 4px solid var(--red);
+  border-radius: 0 var(--r-sm) var(--r-sm) 0;
+}
 
-  /* ── Category badges ── */
-  .cat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 20px; }
-  .cat-card { border-radius: 14px; padding: 22px; text-align: center; }
-  .cat-hot { background: #fff0f0; border: 2px solid #ffb3b3; }
-  .cat-warm { background: #fff8ec; border: 2px solid #ffd999; }
-  .cat-cold { background: #f0f6ff; border: 2px solid #b3d1ff; }
-  .cat-card .cat-icon { font-size: 36px; display: block; margin-bottom: 8px; }
-  .cat-card h3 { font-size: 18px; font-weight: 800; margin-bottom: 6px; }
-  .cat-hot h3 { color: #c0392b; }
-  .cat-warm h3 { color: #d4820a; }
-  .cat-cold h3 { color: #2471a3; }
-  .cat-card p { font-size: 13px; color: #555; }
+/* ════════════════════════════════════
+   CARDS
+════════════════════════════════════ */
+.card {
+  background: var(--white);
+  border-radius: var(--r);
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--line);
+  padding: 28px 32px;
+  margin-bottom: 16px;
+}
+.card-title {
+  font-size: 14px; font-weight: 700;
+  color: var(--navy);
+  text-transform: uppercase; letter-spacing: .5px;
+  margin-bottom: 12px;
+  display: flex; align-items: center; gap: 8px;
+}
+.card-title .ico { font-size: 18px; }
+.card p { font-size: 14px; color: var(--slate); }
 
-  /* ── Admin panel mockup ── */
-  .panel-mock {
-    background: #f8f9fa; border: 2px solid #dee2e6;
-    border-radius: 16px; overflow: hidden;
-  }
-  .panel-topbar {
-    background: #1a1a2e; color: #fff;
-    padding: 12px 20px; font-size: 13px; font-weight: 600;
-    display: flex; justify-content: space-between; align-items: center;
-  }
-  .panel-tabs {
-    display: flex; border-bottom: 2px solid #dee2e6; background: #fff;
-  }
-  .panel-tab {
-    padding: 10px 20px; font-size: 13px; font-weight: 600;
-    cursor: pointer; color: #868e96;
-  }
-  .panel-tab.active {
-    color: #e63946; border-bottom: 2px solid #e63946; margin-bottom: -2px;
-  }
-  .panel-body { padding: 20px; }
-  .mini-stats { display: grid; grid-template-columns: repeat(4,1fr); gap: 10px; margin-bottom: 16px; }
-  .mini-stat {
-    background: #fff; border-radius: 10px; padding: 12px;
-    text-align: center; border: 1.5px solid #f0f0f0;
-  }
-  .mini-stat .sv { font-size: 22px; font-weight: 800; }
-  .mini-stat .sl { font-size: 10px; color: #868e96; font-weight: 600; text-transform: uppercase; }
-  .sv-total { color: #1a1a2e; }
-  .sv-hot { color: #e63946; }
-  .sv-warm { color: #f4a261; }
-  .sv-cold { color: #457b9d; }
-  .mini-table { width: 100%; border-collapse: collapse; font-size: 12px; }
-  .mini-table th { background: #f8f9fa; padding: 7px 10px; color: #868e96; font-weight: 600; text-align: left; border-bottom: 1px solid #dee2e6; }
-  .mini-table td { padding: 7px 10px; border-bottom: 1px solid #f5f5f5; }
-  .badge { display: inline-block; padding: 2px 8px; border-radius: 20px; font-size: 11px; font-weight: 700; }
-  .b-hot { background: #fff0f0; color: #c0392b; }
-  .b-notif { background: #e8f8f0; color: #27ae60; }
+/* ════════════════════════════════════
+   TWO / THREE COLUMN GRIDS
+════════════════════════════════════ */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; }
 
-  /* ── Benefits ── */
-  .benefits-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-  .benefit-item {
-    background: #fff; border-radius: 14px; padding: 22px;
-    border-left: 4px solid #e63946;
-    box-shadow: 0 2px 10px rgba(0,0,0,.05);
-    display: flex; gap: 14px; align-items: flex-start;
-  }
-  .benefit-icon { font-size: 28px; flex-shrink: 0; }
-  .benefit-item h4 { font-size: 15px; font-weight: 700; color: #1a1a2e; margin-bottom: 4px; }
-  .benefit-item p { font-size: 13px; color: #666; }
+/* ════════════════════════════════════
+   PROBLEM / SOLUTION
+════════════════════════════════════ */
+.ps-card { border-radius: var(--r); padding: 24px 28px; }
+.ps-problem { background: #fff5f5; border: 1.5px solid var(--red-mid); }
+.ps-solution { background: #f0fdf4; border: 1.5px solid #86efac; }
+.ps-card h3 {
+  font-size: 13px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 1px;
+  margin-bottom: 14px;
+  display: flex; align-items: center; gap: 8px;
+}
+.ps-problem h3 { color: var(--red); }
+.ps-solution h3 { color: var(--green); }
+.ps-card ul { padding-left: 0; list-style: none; }
+.ps-card li {
+  font-size: 13px; color: var(--slate);
+  padding: 5px 0 5px 20px;
+  border-bottom: 1px solid rgba(0,0,0,.05);
+  position: relative;
+}
+.ps-card li:last-child { border-bottom: none; }
+.ps-card li::before {
+  content: '→';
+  position: absolute; left: 0;
+  color: var(--muted); font-size: 12px;
+}
 
-  /* ── Highlight box ── */
-  .highlight {
-    background: linear-gradient(135deg, #1a1a2e, #e63946);
-    color: #fff; border-radius: 16px; padding: 32px;
-    text-align: center; margin: 30px 0;
-  }
-  .highlight h2 { font-size: 22px; font-weight: 800; margin-bottom: 10px; }
-  .highlight p { font-size: 15px; opacity: .9; }
+/* ════════════════════════════════════
+   FLOW DIAGRAM
+════════════════════════════════════ */
+.flow-wrap {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  padding: 36px 28px;
+  box-shadow: var(--shadow-sm);
+}
+.flow {
+  display: flex; align-items: center;
+  justify-content: center; flex-wrap: wrap;
+  gap: 0;
+}
+.flow-step {
+  display: flex; flex-direction: column;
+  align-items: center; text-align: center;
+  width: 120px;
+}
+.flow-circle {
+  width: 64px; height: 64px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 26px; margin-bottom: 10px;
+  box-shadow: var(--shadow-md);
+  border: 3px solid rgba(255,255,255,.6);
+}
+.flow-step .step-label {
+  font-size: 11px; font-weight: 600;
+  color: var(--slate); line-height: 1.3;
+}
+.flow-step .step-num {
+  font-size: 10px; font-weight: 700;
+  color: var(--muted); margin-bottom: 4px;
+  letter-spacing: 1px;
+}
+.flow-arrow {
+  font-size: 18px; color: var(--line);
+  padding-bottom: 34px; margin: 0 2px;
+  font-weight: 300;
+}
+.fc-1 { background: #25d366; }
+.fc-2 { background: var(--red); }
+.fc-3 { background: #f59e0b; }
+.fc-4 { background: #3b82f6; }
+.fc-5 { background: #10b981; }
 
-  /* ── Tech stack simplified ── */
-  .tech-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
-  .tech-pill {
-    background: #fff; border: 1.5px solid #dee2e6;
-    border-radius: 50px; padding: 8px 18px;
-    font-size: 13px; font-weight: 600; color: #333;
-    display: flex; align-items: center; gap: 7px;
-  }
+/* ════════════════════════════════════
+   CHAT MOCKUP
+════════════════════════════════════ */
+.chat-wrap {
+  background: #f0f0f0;
+  border-radius: var(--r);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  max-width: 440px;
+  margin: 0 auto;
+}
+.chat-bar {
+  background: #075e54;
+  color: #fff;
+  padding: 12px 18px;
+  font-size: 13px; font-weight: 600;
+  display: flex; align-items: center; gap: 10px;
+}
+.chat-bar .dot {
+  width: 34px; height: 34px; border-radius: 50%;
+  background: #25d366;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+}
+.chat-messages { padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+.bub {
+  padding: 9px 13px; border-radius: 10px;
+  font-size: 13px; max-width: 86%; line-height: 1.5;
+  box-shadow: 0 1px 3px rgba(0,0,0,.1);
+}
+.bub-in { background: #fff; margin-right: auto; border-radius: 2px 10px 10px 10px; }
+.bub-out { background: #dcf8c6; margin-left: auto; border-radius: 10px 2px 10px 10px; text-align: right; }
+.bub-time { font-size: 10px; color: #999; display: block; margin-top: 3px; }
+.bub strong { color: var(--red); }
 
-  /* ── Footer ── */
-  .footer {
-    text-align: center; padding: 40px 20px;
-    font-size: 13px; color: #adb5bd; border-top: 1px solid #dee2e6; margin-top: 60px;
-  }
+/* ════════════════════════════════════
+   SCORING TABLE
+════════════════════════════════════ */
+.score-tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
+.score-tbl thead tr { background: var(--navy); color: #fff; }
+.score-tbl th { padding: 12px 16px; text-align: left; font-weight: 600; font-size: 13px; }
+.score-tbl th:last-child { text-align: right; }
+.score-tbl td { padding: 11px 16px; border-bottom: 1px solid #f2f2f2; color: var(--slate); }
+.score-tbl td:last-child { text-align: right; }
+.score-tbl tr:last-child td { border-bottom: none; }
+.score-tbl tr:hover td { background: #fafafa; }
+.pts-badge {
+  display: inline-block;
+  background: var(--red); color: #fff;
+  font-size: 12px; font-weight: 700;
+  padding: 3px 10px; border-radius: 50px;
+}
 
-  /* ── Responsive ── */
-  @media (max-width: 640px) {
-    .ps-grid, .cat-grid, .benefits-grid { grid-template-columns: 1fr; }
-    .mini-stats { grid-template-columns: repeat(2,1fr); }
-    .flow-step { width: 90px; }
-    .cover h1 { font-size: 28px; }
-  }
+/* ════════════════════════════════════
+   CATEGORY CARDS
+════════════════════════════════════ */
+.cat-card {
+  border-radius: var(--r); padding: 24px;
+  text-align: center;
+}
+.cat-hot  { background: #fff5f5; border: 2px solid #ffb3b3; }
+.cat-warm { background: #fffbeb; border: 2px solid #fcd34d; }
+.cat-cold { background: #eff6ff; border: 2px solid #93c5fd; }
+.cat-icon { font-size: 38px; display: block; margin-bottom: 10px; }
+.cat-card h3 { font-size: 17px; font-weight: 800; margin-bottom: 4px; }
+.cat-hot  h3 { color: #b91c1c; }
+.cat-warm h3 { color: #92400e; }
+.cat-cold h3 { color: #1e40af; }
+.cat-range {
+  display: inline-block;
+  font-size: 12px; font-weight: 700;
+  padding: 3px 10px; border-radius: 50px;
+  margin-bottom: 10px;
+}
+.cat-hot  .cat-range { background: #fee2e2; color: #b91c1c; }
+.cat-warm .cat-range { background: #fef3c7; color: #92400e; }
+.cat-cold .cat-range { background: #dbeafe; color: #1e40af; }
+.cat-card p { font-size: 13px; color: var(--slate); line-height: 1.55; }
 
-  @media print {
-    body { background: #fff; }
-    .page { max-width: 100%; padding: 0 16px; }
-  }
+/* ════════════════════════════════════
+   PANEL MOCKUP
+════════════════════════════════════ */
+.panel-frame {
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  overflow: hidden;
+  box-shadow: var(--shadow-md);
+}
+.panel-bar {
+  background: var(--navy); color: #fff;
+  padding: 11px 20px;
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 13px; font-weight: 600;
+}
+.panel-bar .badge-admin {
+  background: rgba(255,255,255,.15);
+  font-size: 10px; padding: 2px 9px;
+  border-radius: 50px; margin-left: 8px;
+}
+.panel-tabs {
+  background: var(--white);
+  border-bottom: 1.5px solid var(--line);
+  display: flex;
+}
+.p-tab {
+  padding: 11px 20px;
+  font-size: 13px; font-weight: 600;
+  color: var(--muted); cursor: default;
+  border-bottom: 2.5px solid transparent;
+  margin-bottom: -1.5px;
+}
+.p-tab.active { color: var(--red); border-color: var(--red); }
+.panel-body { padding: 20px; background: var(--bg); }
+.p-stats { display: grid; grid-template-columns: repeat(4,1fr); gap: 10px; margin-bottom: 14px; }
+.p-stat {
+  background: var(--white); border-radius: var(--r-sm);
+  padding: 12px; text-align: center;
+  border: 1px solid var(--line);
+}
+.p-stat .sv { font-size: 22px; font-weight: 800; line-height: 1; margin-bottom: 3px; }
+.p-stat .sl { font-size: 10px; color: var(--muted); font-weight: 600; text-transform: uppercase; }
+.sv-n { color: var(--navy); }
+.sv-h { color: var(--red); }
+.sv-w { color: #d97706; }
+.sv-c { color: #2563eb; }
+.p-table { width: 100%; border-collapse: collapse; font-size: 12px; background: var(--white); border-radius: var(--r-sm); overflow: hidden; }
+.p-table th { background: #f8f9fa; padding: 8px 12px; color: var(--muted); font-weight: 700; text-align: left; border-bottom: 1px solid var(--line); font-size: 11px; text-transform: uppercase; letter-spacing: .5px; }
+.p-table td { padding: 8px 12px; border-bottom: 1px solid #f5f5f5; }
+.p-table tr:last-child td { border-bottom: none; }
+.tag {
+  display: inline-block; padding: 2px 8px;
+  border-radius: 50px; font-size: 11px; font-weight: 700;
+}
+.tag-hot   { background: #fee2e2; color: #b91c1c; }
+.tag-warm  { background: #fef3c7; color: #92400e; }
+.tag-notif { background: #d1fae5; color: #065f46; }
+.tag-qual  { background: #f1f5f9; color: #475569; }
+.score-circle {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 24px; height: 24px; border-radius: 50%;
+  font-size: 11px; font-weight: 800;
+}
+.sc-high { background: #dcfce7; color: #15803d; }
+.sc-mid  { background: #fef9c3; color: #a16207; }
+
+/* ════════════════════════════════════
+   BENEFIT ITEMS
+════════════════════════════════════ */
+.benefit-card {
+  background: var(--white);
+  border-radius: var(--r);
+  border: 1px solid var(--line);
+  padding: 22px 24px;
+  display: flex; gap: 16px; align-items: flex-start;
+  box-shadow: var(--shadow-sm);
+}
+.benefit-ico {
+  width: 44px; height: 44px; border-radius: var(--r-sm);
+  background: var(--red-light);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; flex-shrink: 0;
+}
+.benefit-card h4 { font-size: 14px; font-weight: 700; color: var(--navy); margin-bottom: 5px; }
+.benefit-card p  { font-size: 13px; color: var(--slate); }
+
+/* ════════════════════════════════════
+   TECH PILLS
+════════════════════════════════════ */
+.tech-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.tech-pill {
+  background: var(--white);
+  border: 1.5px solid var(--line);
+  border-radius: 50px;
+  padding: 7px 16px;
+  font-size: 13px; font-weight: 600;
+  color: var(--navy);
+  display: flex; align-items: center; gap: 7px;
+  box-shadow: var(--shadow-sm);
+}
+
+/* ════════════════════════════════════
+   CLOSING HIGHLIGHT
+════════════════════════════════════ */
+.highlight {
+  background: var(--navy);
+  border-radius: var(--r);
+  padding: 40px 48px;
+  text-align: center;
+  position: relative; overflow: hidden;
+  margin: 40px 0;
+}
+.highlight::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 5px;
+  background: linear-gradient(90deg, var(--red), #ff6b6b, var(--red));
+}
+.highlight h2 {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 26px; color: #fff; margin-bottom: 12px;
+}
+.highlight p { font-size: 15px; color: rgba(255,255,255,.75); max-width: 560px; margin: 0 auto; }
+
+/* ════════════════════════════════════
+   DIVIDER
+════════════════════════════════════ */
+.divider {
+  border: none; border-top: 1.5px solid var(--line);
+  margin: 48px 0;
+}
+
+/* ════════════════════════════════════
+   FOOTER
+════════════════════════════════════ */
+.doc-footer {
+  border-top: 2px solid var(--line);
+  padding: 32px 0 20px;
+  display: flex; justify-content: space-between; align-items: center;
+  flex-wrap: wrap; gap: 12px;
+}
+.doc-footer .brand { font-size: 15px; font-weight: 700; color: var(--navy); }
+.doc-footer .brand span { color: var(--red); }
+.doc-footer .meta { font-size: 12px; color: var(--muted); text-align: right; }
+
+/* ════════════════════════════════════
+   CALLOUT BOX
+════════════════════════════════════ */
+.callout {
+  border-left: 4px solid var(--red);
+  background: var(--red-light);
+  border-radius: 0 var(--r-sm) var(--r-sm) 0;
+  padding: 14px 18px;
+  font-size: 14px; color: var(--slate);
+  margin: 16px 0;
+}
+.callout strong { color: var(--red); }
+
+/* ════════════════════════════════════
+   RESPONSIVE
+════════════════════════════════════ */
+@media (max-width: 680px) {
+  .cover h1 { font-size: 32px; }
+  .cover-body { padding: 40px 28px; }
+  .cover-icon-wrap { display: none; }
+  .cover-meta { gap: 20px; }
+  .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  .p-stats { grid-template-columns: repeat(2,1fr); }
+  .flow-step { width: 80px; }
+  .flow-step .step-label { font-size: 10px; }
+  .toc-wrap { padding: 24px 20px; }
+  .section-title { font-size: 21px; }
+}
+
+/* ════════════════════════════════════
+   PRINT
+════════════════════════════════════ */
+@media print {
+  body { background: #fff; font-size: 13px; }
+  .doc { max-width: 100%; padding: 0; }
+  .cover { border-radius: 0; margin-bottom: 32px; }
+  .section { page-break-inside: avoid; }
+  .card, .benefit-card { box-shadow: none; border: 1px solid #ddd; }
+}
+
 </style>
 </head>
 <body>
-<div class="page">
+<div class="doc">
 
-<!-- ══════════════════════════════════════════════
+<!-- ════════════════════════════════════
      PORTADA
-══════════════════════════════════════════════ -->
+════════════════════════════════════ -->
 <div class="cover">
-  <span class="cover-icon">🏠</span>
-  <h1>El Filtro de Oro</h1>
-  <p class="tagline">Asistente inteligente de ventas para inmobiliarias</p>
-  <span class="subtitle">Documento informativo · Versión 1.0</span>
+  <div class="cover-stripe"></div>
+  <div class="cover-body">
+    <div class="cover-icon-wrap">🏠</div>
+    <span class="cover-label">Informe de Producto · 2026</span>
+    <h1>El Filtro<br>de <span>Oro</span></h1>
+    <p class="cover-desc">
+      Asistente virtual inteligente para inmobiliarias.
+      Atiende consultas por WhatsApp, muestra el catálogo de propiedades
+      y califica prospectos automáticamente — las 24 horas del día.
+    </p>
+    <div class="cover-meta">
+      <div class="cover-meta-item">
+        <span class="label">Versión</span>
+        <span class="value">MVP 1.0</span>
+      </div>
+      <div class="cover-meta-item">
+        <span class="label">Fecha</span>
+        <span class="value">Abril 2026</span>
+      </div>
+      <div class="cover-meta-item">
+        <span class="label">Canal</span>
+        <span class="value">WhatsApp</span>
+      </div>
+      <div class="cover-meta-item">
+        <span class="label">Desarrollado por</span>
+        <span class="value">Gabi · Agencia de IA</span>
+      </div>
+    </div>
+  </div>
 </div>
 
-<!-- ══════════════════════════════════════════════
-     SECCIÓN 1 — ¿QUÉ ES?
-══════════════════════════════════════════════ -->
-<div class="section">
-  <h2 class="section-title">¿Qué es El Filtro de Oro?</h2>
-  <p class="section-intro">
-    Es un <strong>asistente virtual inteligente</strong> que atiende a los interesados en propiedades
-    directamente por <strong>WhatsApp</strong>, las 24 horas del día, los 7 días de la semana.
-    Conversa de forma natural, muestra el catálogo de propiedades disponibles, hace las preguntas
-    correctas y — cuando detecta a alguien realmente interesado — avisa al asesor humano
-    de forma inmediata.
-  </p>
+<!-- ════════════════════════════════════
+     TABLA DE CONTENIDOS
+════════════════════════════════════ -->
+<div class="toc-wrap">
+  <p class="toc-title">Tabla de contenidos</p>
+  <ul class="toc-list">
+    <li><span class="toc-num">1</span><span>¿Qué es El Filtro de Oro?</span><span class="toc-dots"></span></li>
+    <li><span class="toc-num">2</span><span>¿Cómo funciona? — El recorrido completo</span><span class="toc-dots"></span></li>
+    <li><span class="toc-num">3</span><span>Sistema de puntuación y clasificación de leads</span><span class="toc-dots"></span></li>
+    <li><span class="toc-num">4</span><span>Panel de administración y CRM</span><span class="toc-dots"></span></li>
+    <li><span class="toc-num">5</span><span>Notificaciones al asesor</span><span class="toc-dots"></span></li>
+    <li><span class="toc-num">6</span><span>Componentes del sistema</span><span class="toc-dots"></span></li>
+    <li><span class="toc-num">7</span><span>Beneficios para la inmobiliaria</span><span class="toc-dots"></span></li>
+  </ul>
+</div>
 
-  <div class="ps-grid">
+<!-- ════════════════════════════════════
+     SECCIÓN 1 — QUÉ ES
+════════════════════════════════════ -->
+<div class="section" id="s1">
+  <div class="section-header">
+    <div class="section-num">1</div>
+    <div class="section-info">
+      <p class="section-label">Introducción</p>
+      <h2 class="section-title">¿Qué es El Filtro de Oro?</h2>
+    </div>
+  </div>
+
+  <div class="section-intro">
+    Es un <strong>asistente virtual inteligente</strong> que atiende a los interesados en propiedades
+    directamente por WhatsApp, las 24 horas del día. Conversa de forma natural, muestra el catálogo
+    disponible, hace las preguntas correctas y avisa al asesor humano cuando detecta un prospecto
+    realmente interesado.
+  </div>
+
+  <div class="grid-2">
     <div class="ps-card ps-problem">
       <h3>😓 El problema que resuelve</h3>
       <ul>
-        <li>Los interesados escriben a cualquier hora y no hay respuesta inmediata.</li>
-        <li>El asesor pierde tiempo atendiendo a personas que no tienen presupuesto o intención real.</li>
-        <li>Los leads calientes se enfrían esperando respuesta.</li>
-        <li>Es imposible atender 50 consultas simultáneas sin perder calidad.</li>
+        <li>Los interesados escriben a cualquier hora y no hay respuesta inmediata</li>
+        <li>El asesor pierde tiempo con personas sin presupuesto ni intención real</li>
+        <li>Los leads calientes se enfrían esperando ser atendidos</li>
+        <li>Es imposible atender decenas de consultas sin perder calidad</li>
       </ul>
     </div>
     <div class="ps-card ps-solution">
-      <h3>✅ Lo que hace El Filtro de Oro</h3>
+      <h3>✅ Lo que hace el sistema</h3>
       <ul>
-        <li>Responde en segundos, a cualquier hora, sin descanso.</li>
-        <li>Muestra el catálogo disponible de forma automática.</li>
-        <li>Califica a cada interesado: ¿tiene presupuesto? ¿cuándo quiere mudarse?</li>
-        <li>Solo llega al asesor quien realmente tiene posibilidades de cerrar.</li>
+        <li>Responde en segundos a cualquier hora, sin descanso</li>
+        <li>Muestra el catálogo de propiedades disponibles de forma automática</li>
+        <li>Evalúa a cada interesado: ¿tiene presupuesto?, ¿cuándo quiere mudarse?</li>
+        <li>El asesor recibe solo a quienes tienen posibilidades reales de cerrar</li>
       </ul>
     </div>
   </div>
+
+  <div class="callout" style="margin-top:20px;">
+    <strong>En pocas palabras:</strong> El Filtro de Oro es el primer filtro de ventas de la inmobiliaria.
+    Trabaja solo, sin supervisión, y entrega al asesor humano únicamente los prospectos que ya
+    demostraron interés real.
+  </div>
 </div>
 
-<!-- ══════════════════════════════════════════════
-     SECCIÓN 2 — CÓMO FUNCIONA (FLUJO)
-══════════════════════════════════════════════ -->
-<div class="section">
-  <h2 class="section-title">¿Cómo funciona? — El recorrido de un interesado</h2>
-  <p class="section-intro">
-    Desde que una persona escribe por WhatsApp hasta que el asesor recibe la notificación,
-    todo sucede de forma automática en segundos:
-  </p>
+<hr class="divider">
 
-  <div class="card">
+<!-- ════════════════════════════════════
+     SECCIÓN 2 — CÓMO FUNCIONA
+════════════════════════════════════ -->
+<div class="section" id="s2">
+  <div class="section-header">
+    <div class="section-num">2</div>
+    <div class="section-info">
+      <p class="section-label">Funcionamiento</p>
+      <h2 class="section-title">¿Cómo funciona? — El recorrido completo</h2>
+    </div>
+  </div>
+
+  <div class="section-intro">
+    Desde que una persona escribe por WhatsApp hasta que el asesor recibe la notificación,
+    todo sucede de forma automática en menos de un minuto.
+  </div>
+
+  <!-- Diagrama de flujo -->
+  <div class="flow-wrap" style="margin-bottom:24px;">
+    <p style="font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:24px;text-align:center;">Flujo del sistema — paso a paso</p>
     <div class="flow">
       <div class="flow-step">
+        <p class="step-num">PASO 1</p>
         <div class="flow-circle fc-1">💬</div>
-        <span>El interesado escribe por WhatsApp</span>
+        <span class="step-label">Interesado escribe por WhatsApp</span>
       </div>
       <div class="flow-arrow">→</div>
       <div class="flow-step">
+        <p class="step-num">PASO 2</p>
         <div class="flow-circle fc-2">🤖</div>
-        <span>Jarvis responde y muestra propiedades</span>
+        <span class="step-label">Jarvis responde y muestra propiedades</span>
       </div>
       <div class="flow-arrow">→</div>
       <div class="flow-step">
+        <p class="step-num">PASO 3</p>
         <div class="flow-circle fc-3">📋</div>
-        <span>El agente hace preguntas clave</span>
+        <span class="step-label">El agente califica con preguntas clave</span>
       </div>
       <div class="flow-arrow">→</div>
       <div class="flow-step">
+        <p class="step-num">PASO 4</p>
         <div class="flow-circle fc-4">⭐</div>
-        <span>El sistema puntúa al interesado</span>
+        <span class="step-label">El sistema asigna un puntaje</span>
       </div>
       <div class="flow-arrow">→</div>
       <div class="flow-step">
+        <p class="step-num">PASO 5</p>
         <div class="flow-circle fc-5">📧</div>
-        <span>El asesor recibe notificación si es caliente</span>
+        <span class="step-label">El asesor recibe alerta si es caliente</span>
       </div>
     </div>
+  </div>
 
-    <div style="background:#f8f9fa;border-radius:12px;padding:20px;margin-top:8px;">
-      <p style="font-size:14px;color:#555;margin-bottom:12px;"><strong>Ejemplo de conversación real:</strong></p>
-      <div class="chat-mock">
-        <div class="chat-header">
-          <span class="wa-icon">🟢</span> Inmobiliaria Demo · Jarvis
+  <!-- Conversación de ejemplo -->
+  <div class="card">
+    <p class="card-title"><span class="ico">💬</span> Ejemplo de conversación real</p>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:20px;">
+      Así es una interacción típica. El agente muestra el catálogo y recopila todos
+      los datos de calificación de forma natural, sin que el interesado sienta que está
+      llenando un formulario.
+    </p>
+    <div class="chat-wrap">
+      <div class="chat-bar">
+        <div class="dot">🏠</div>
+        <div>
+          <div style="font-size:13px;font-weight:700;">Inmobiliaria · Jarvis</div>
+          <div style="font-size:11px;opacity:.7;">en línea</div>
         </div>
-        <div class="bubble bubble-user">Hola, me gustaría ver qué departamentos tienen disponibles<span class="bubble-time">22:24</span></div>
-        <div class="bubble bubble-agent"><strong>¡Buenas días!</strong> 👋 Te muestro lo que tenemos ahora:<br><br>🏠 <strong>Departamento en Capital - Centro</strong><br>- Precio: $95,000 USD · 2 amb. · 58 m²<br>- Moderno, a estrenar, con balcón<br><br>¿Estás pensando en comprar o alquilar?<span class="bubble-time">22:24</span></div>
-        <div class="bubble bubble-user">Comprar<span class="bubble-time">22:25</span></div>
-        <div class="bubble bubble-agent">¡Perfecto! Una pregunta clave: <strong>¿ya tenés preaprobación bancaria?</strong><span class="bubble-time">22:25</span></div>
-        <div class="bubble bubble-user">Sí tengo<span class="bubble-time">22:25</span></div>
-        <div class="bubble bubble-agent">Excelente, eso facilita mucho las cosas. 🎯 <strong>¿Cuándo necesitarías mudarte?</strong><span class="bubble-time">22:25</span></div>
-        <div class="bubble bubble-user">En 2 meses máximo<span class="bubble-time">22:26</span></div>
-        <div class="bubble bubble-agent">Perfecto, tenemos todo claro. Un asesor especializado se va a comunicar con vos muy pronto. <strong>¡Gracias por confiar en El Filtro de Oro!</strong> 🏡<span class="bubble-time">22:26</span></div>
       </div>
-      <p style="font-size:13px;color:#868e96;text-align:center;">👆 Esta conversación completa tomó menos de 3 minutos. El asesor ya recibió la alerta.</p>
+      <div class="chat-messages">
+        <div class="bub bub-out">Hola, me gustaría ver qué departamentos tienen disponibles<span class="bub-time">22:24</span></div>
+        <div class="bub bub-in"><strong>¡Buenos días!</strong> 👋 Te muestro lo que tenemos ahora mismo:<br><br>🏠 <strong>Depto. en Capital - Centro</strong><br>$95,000 USD · 2 amb. · 58 m² · con balcón<br><br>¿Estás pensando en comprar o alquilar?<span class="bub-time">22:24</span></div>
+        <div class="bub bub-out">Comprar<span class="bub-time">22:25</span></div>
+        <div class="bub bub-in">Perfecto. <strong>¿Ya tenés preaprobación bancaria?</strong><span class="bub-time">22:25</span></div>
+        <div class="bub bub-out">Sí tengo<span class="bub-time">22:25</span></div>
+        <div class="bub bub-in">Excelente, eso facilita mucho las cosas. 🎯<br><strong>¿Cuándo necesitarías mudarte?</strong><span class="bub-time">22:25</span></div>
+        <div class="bub bub-out">En 2 meses máximo<span class="bub-time">22:26</span></div>
+        <div class="bub bub-in">Perfecto, tenemos todo claro. Un asesor especializado se comunicará con vos muy pronto. <strong>¡Gracias por confiar en El Filtro de Oro!</strong> 🏡<span class="bub-time">22:26</span></div>
+      </div>
     </div>
+    <p style="text-align:center;font-size:12px;color:var(--muted);margin-top:16px;">
+      ⏱ Esta conversación completa tomó <strong>menos de 3 minutos</strong>. El asesor ya recibió la alerta por email.
+    </p>
   </div>
 </div>
 
-<!-- ══════════════════════════════════════════════
-     SECCIÓN 3 — SISTEMA DE PUNTUACIÓN
-══════════════════════════════════════════════ -->
-<div class="section">
-  <h2 class="section-title">El sistema de puntuación — ¿Quién es realmente un cliente?</h2>
-  <p class="section-intro">
-    No todos los que preguntan están listos para comprar. El Filtro de Oro evalúa a cada
-    interesado con un <strong>puntaje del 1 al 10</strong> basado en lo que respondió durante
-    la conversación. Cuanto más alto el puntaje, más probable es que cierre.
-  </p>
+<hr class="divider">
 
-  <div class="card" style="margin-bottom:24px;">
-    <p class="card-title">¿Cómo se calcula el puntaje?</p>
-    <table class="score-table">
-      <thead>
-        <tr><th>Dato que respondió</th><th>Puntos que suma</th></tr>
-      </thead>
-      <tbody>
-        <tr><td>Tiene presupuesto definido (mínimo o máximo)</td><td class="pts">+2 puntos</td></tr>
-        <tr><td>Indicó zona o barrio de preferencia</td><td class="pts">+2 puntos</td></tr>
-        <tr><td>Quiere mudarse de forma inmediata</td><td class="pts">+3 puntos</td></tr>
-        <tr><td>Quiere mudarse en 1 a 3 meses</td><td class="pts">+2 puntos</td></tr>
-        <tr><td>Quiere mudarse en 3 a 6 meses</td><td class="pts">+1 punto</td></tr>
-        <tr><td>Tiene preaprobación bancaria (compradores)</td><td class="pts">+3 puntos</td></tr>
-        <tr><td>No tiene preaprobación pero quiere comprar</td><td class="pts">+1 punto</td></tr>
-      </tbody>
-    </table>
+<!-- ════════════════════════════════════
+     SECCIÓN 3 — SCORING
+════════════════════════════════════ -->
+<div class="section" id="s3">
+  <div class="section-header">
+    <div class="section-num">3</div>
+    <div class="section-info">
+      <p class="section-label">Calificación automática</p>
+      <h2 class="section-title">Sistema de puntuación de leads</h2>
+    </div>
   </div>
 
-  <div class="cat-grid">
+  <div class="section-intro">
+    No todos los que preguntan están listos para comprar o alquilar. El sistema evalúa
+    a cada interesado con un <strong>puntaje del 1 al 10</strong> basado en sus respuestas.
+    Cuanto más alto el puntaje, más posibilidades reales de cerrar el negocio.
+  </div>
+
+  <div class="card" style="padding:0;overflow:hidden;margin-bottom:24px;">
+    <div style="padding:20px 28px 14px;border-bottom:1px solid var(--line);">
+      <p class="card-title"><span class="ico">📊</span> Tabla de puntuación</p>
+      <p style="font-size:13px;color:var(--muted);">Cada dato que el interesado comparte durante la conversación suma puntos al puntaje final.</p>
+    </div>
+    <table class="score-tbl">
+      <thead>
+        <tr><th>Dato recopilado</th><th>Condición</th><th>Puntos</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Presupuesto</td><td>Indicó un valor mínimo o máximo</td><td><span class="pts-badge">+2</span></td></tr>
+        <tr><td>Zona o barrio</td><td>Mencionó una zona de preferencia</td><td><span class="pts-badge">+2</span></td></tr>
+        <tr><td>Plazo — inmediato</td><td>Necesita mudarse ya</td><td><span class="pts-badge">+3</span></td></tr>
+        <tr><td>Plazo — 1 a 3 meses</td><td>Plazo corto</td><td><span class="pts-badge">+2</span></td></tr>
+        <tr><td>Plazo — 3 a 6 meses</td><td>Plazo medio</td><td><span class="pts-badge">+1</span></td></tr>
+        <tr><td>Plazo — más de 6 meses</td><td>Sin urgencia</td><td><span class="pts-badge" style="background:#adb5bd;">+0</span></td></tr>
+        <tr><td>Preaprobación bancaria</td><td>Tiene aprobación del banco (compradores)</td><td><span class="pts-badge">+3</span></td></tr>
+        <tr><td>Sin preaprobación</td><td>Quiere comprar pero sin aprobación aún</td><td><span class="pts-badge">+1</span></td></tr>
+      </tbody>
+    </table>
+    <div style="padding:12px 20px;background:#f8f9fc;border-top:1px solid var(--line);font-size:12px;color:var(--muted);">
+      Puntaje máximo: <strong style="color:var(--navy);">10 puntos</strong> &nbsp;·&nbsp; Puntaje mínimo: <strong style="color:var(--navy);">1 punto</strong>
+    </div>
+  </div>
+
+  <div class="grid-3">
     <div class="cat-card cat-hot">
       <span class="cat-icon">🔥</span>
       <h3>HOT — Caliente</h3>
-      <p><strong>6 a 10 puntos</strong><br><br>Tiene presupuesto, zona definida, plazo cercano y preaprobación bancaria si quiere comprar. <strong>El asesor recibe una notificación por email de inmediato.</strong></p>
+      <span class="cat-range">6 a 10 puntos</span>
+      <p>Presupuesto, plazo cercano y preaprobación. <strong>Email de alerta inmediato al asesor.</strong> Máxima prioridad.</p>
     </div>
     <div class="cat-card cat-warm">
       <span class="cat-icon">🌡️</span>
       <h3>WARM — Tibio</h3>
-      <p><strong>3 a 5 puntos</strong><br><br>Tiene interés pero le falta definir algún detalle importante. Vale la pena hacer seguimiento cuando el asesor tenga tiempo.</p>
+      <span class="cat-range">3 a 5 puntos</span>
+      <p>Tiene interés pero le falta definir detalles. Se registra para seguimiento cuando haya disponibilidad.</p>
     </div>
     <div class="cat-card cat-cold">
       <span class="cat-icon">❄️</span>
       <h3>COLD — Frío</h3>
-      <p><strong>1 a 2 puntos</strong><br><br>Muy temprano en su proceso de decisión. Se registra en el sistema pero no requiere acción urgente.</p>
+      <span class="cat-range">1 a 2 puntos</span>
+      <p>Temprano en su decisión. Se guarda en el sistema pero no requiere acción urgente.</p>
+    </div>
+  </div>
+
+  <div class="callout" style="margin-top:20px;">
+    <strong>Ejemplo real:</strong> Ana Oliver — comprar, presupuesto $95k, Capital Centro, 1–3 meses, con preaprobación.<br>
+    Cálculo: +2 (presupuesto) +2 (zona) +2 (plazo) +3 (preaprobación) = <strong>9/10 → HOT 🔥 → alerta enviada</strong>
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- ════════════════════════════════════
+     SECCIÓN 4 — PANEL CRM
+════════════════════════════════════ -->
+<div class="section" id="s4">
+  <div class="section-header">
+    <div class="section-num">4</div>
+    <div class="section-info">
+      <p class="section-label">Administración</p>
+      <h2 class="section-title">Panel de administración y CRM</h2>
+    </div>
+  </div>
+
+  <div class="section-intro">
+    Todo se gestiona desde un <strong>panel web privado</strong> accesible desde cualquier
+    navegador, sin instalar ningún programa. El asesor puede ver leads, conversaciones
+    completas, gestionar el catálogo y actualizar estados con un clic.
+  </div>
+
+  <div class="panel-frame" style="margin-bottom:24px;">
+    <div class="panel-bar">
+      <span>🏠 Inmobiliaria Demo <span class="badge-admin">Admin</span></span>
+      <span style="font-size:11px;opacity:.6;">Vista simulada</span>
+    </div>
+    <div class="panel-tabs">
+      <div class="p-tab">📂 Catálogo</div>
+      <div class="p-tab active">👥 Leads CRM</div>
+    </div>
+    <div class="panel-body">
+      <div class="p-stats">
+        <div class="p-stat"><div class="sv sv-n">4</div><div class="sl">Total</div></div>
+        <div class="p-stat"><div class="sv sv-h">1</div><div class="sl">🔥 Hot</div></div>
+        <div class="p-stat"><div class="sv sv-w">2</div><div class="sl">🌡️ Warm</div></div>
+        <div class="p-stat"><div class="sv sv-c">1</div><div class="sl">❄️ Cold</div></div>
+      </div>
+      <table class="p-table">
+        <thead><tr><th>Nombre</th><th>Intención</th><th>Presupuesto</th><th>Score</th><th>Categoría</th><th>Estado</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><strong>Ana Oliver</strong></td><td>Comprar</td><td>$95,000</td>
+            <td><span class="score-circle sc-high">9</span></td>
+            <td><span class="tag tag-hot">🔥 HOT</span></td>
+            <td><span class="tag tag-notif">Notificado ✅</span></td>
+          </tr>
+          <tr>
+            <td>Carlos M.</td><td>Alquilar</td><td>$40k–$60k</td>
+            <td><span class="score-circle sc-mid">4</span></td>
+            <td><span class="tag tag-warm">🌡️ WARM</span></td>
+            <td><span class="tag tag-qual">Calificando</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <p class="card-title"><span class="ico">📂</span> Gestión del catálogo</p>
+      <p>Subí tu lista en Excel o CSV. El agente la usa de inmediato. Podés actualizar el catálogo en cualquier momento sin contactar al desarrollador.</p>
+    </div>
+    <div class="card">
+      <p class="card-title"><span class="ico">💬</span> Conversación completa</p>
+      <p>Hacé clic en cualquier lead para ver toda la conversación, editar sus datos, agregar notas del asesor y cambiar el estado del proceso.</p>
+    </div>
+    <div class="card">
+      <p class="card-title"><span class="ico">✅</span> Control de disponibilidad</p>
+      <p>¿Se vendió una propiedad? Un clic la marca como no disponible y el agente deja de ofrecerla automáticamente en nuevas conversaciones.</p>
+    </div>
+    <div class="card">
+      <p class="card-title"><span class="ico">📥</span> Exportar a Excel</p>
+      <p>Descargá todos los leads en CSV con un botón para compartirlos o trabajarlos en Excel.</p>
     </div>
   </div>
 </div>
 
-<!-- ══════════════════════════════════════════════
-     SECCIÓN 4 — PANEL DE ADMINISTRACIÓN
-══════════════════════════════════════════════ -->
-<div class="section">
-  <h2 class="section-title">El panel de control — Todo desde el navegador</h2>
-  <p class="section-intro">
-    El asesor y el dueño de la inmobiliaria tienen acceso a un <strong>panel web privado</strong>
-    donde pueden ver todos los leads, el catálogo de propiedades, las conversaciones completas
-    y mucho más. No hace falta instalar nada — se accede desde cualquier navegador.
-  </p>
+<hr class="divider">
 
-  <div class="card" style="padding:0;overflow:hidden;">
-    <div class="panel-mock">
-      <div class="panel-topbar">
-        <span>🏠 Inmobiliaria Demo &nbsp;<span style="background:rgba(255,255,255,.2);padding:2px 10px;border-radius:20px;font-size:11px;">Admin</span></span>
-        <span style="font-size:12px;opacity:.7;">Cerrar sesión</span>
-      </div>
-      <div class="panel-tabs">
-        <div class="panel-tab">📂 Catálogo</div>
-        <div class="panel-tab active">👥 Leads CRM</div>
-      </div>
-      <div class="panel-body">
-        <div class="mini-stats">
-          <div class="mini-stat"><div class="sv sv-total">3</div><div class="sl">Total leads</div></div>
-          <div class="mini-stat"><div class="sv sv-hot">1</div><div class="sl">🔥 Hot</div></div>
-          <div class="mini-stat"><div class="sv sv-warm">1</div><div class="sl">🌡️ Warm</div></div>
-          <div class="mini-stat"><div class="sv sv-cold">1</div><div class="sl">❄️ Cold</div></div>
-        </div>
-        <table class="mini-table">
-          <thead><tr><th>Nombre</th><th>Intención</th><th>Presupuesto</th><th>Score</th><th>Categoría</th><th>Estado</th></tr></thead>
-          <tbody>
-            <tr>
-              <td><strong>Ana Oliver</strong></td><td>Comprar</td><td>$95,000</td>
-              <td><span style="background:#d4edda;color:#155724;padding:2px 8px;border-radius:20px;font-weight:700;font-size:11px;">9</span></td>
-              <td><span class="badge b-hot">🔥 HOT</span></td>
-              <td><span class="badge b-notif">Notificado ✅</span></td>
-            </tr>
-            <tr>
-              <td>Carlos M.</td><td>Alquilar</td><td>$40,000–$60,000</td>
-              <td><span style="background:#fff3cd;color:#856404;padding:2px 8px;border-radius:20px;font-weight:700;font-size:11px;">4</span></td>
-              <td><span style="background:#fff8ec;color:#d4820a;padding:2px 8px;border-radius:20px;font-weight:700;font-size:11px;">🌡️ WARM</span></td>
-              <td><span style="background:#f8f9fa;color:#666;padding:2px 8px;border-radius:20px;font-size:11px;">Calificando</span></td>
-            </tr>
-          </tbody>
-        </table>
-        <p style="font-size:11px;color:#adb5bd;text-align:center;margin-top:10px;">Vista simulada del panel real</p>
-      </div>
-    </div>
-  </div>
 
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px;">
-    <div class="card">
-      <p class="card-title">📂 Gestión del catálogo</p>
-      <p>Subí tu lista de propiedades en Excel o CSV. El sistema la procesa automáticamente y la IA empieza a usarla de inmediato en las conversaciones.</p>
-    </div>
-    <div class="card">
-      <p class="card-title">👁️ Conversación completa</p>
-      <p>Haciendo clic en cualquier lead podés ver toda la conversación que tuvo con el agente, editar sus datos, agregar notas personales y cambiar su estado.</p>
-    </div>
-    <div class="card">
-      <p class="card-title">✅ Disponibilidad al instante</p>
-      <p>¿Se vendió una propiedad? Marcala como no disponible con un clic y el agente deja de mostrarla automáticamente en nuevas conversaciones.</p>
-    </div>
-    <div class="card">
-      <p class="card-title">📥 Exportar a Excel</p>
-      <p>Con un botón descargás todos los leads en formato CSV para trabajarlos en Excel, compartirlos o importarlos a otro sistema.</p>
-    </div>
-  </div>
-</div>
-
-<!-- ══════════════════════════════════════════════
+<!-- ════════════════════════════════════
      SECCIÓN 5 — NOTIFICACIONES
-══════════════════════════════════════════════ -->
-<div class="section">
-  <h2 class="section-title">Las notificaciones — El asesor siempre informado</h2>
-  <p class="section-intro">
-    Cuando el sistema detecta un lead HOT, el asesor recibe inmediatamente un email
-    con toda la información del interesado, sin tener que revisar el panel manualmente.
-  </p>
+════════════════════════════════════ -->
+<div class="section" id="s5">
+  <div class="section-header">
+    <div class="section-num">5</div>
+    <div class="section-info">
+      <p class="section-label">Alertas</p>
+      <h2 class="section-title">Notificaciones al asesor</h2>
+    </div>
+  </div>
 
-  <div class="card" style="border-left:4px solid #e63946;">
+  <div class="section-intro">
+    Cuando el sistema detecta un lead HOT, el asesor recibe un email con toda la
+    información necesaria para contactarlo de inmediato, sin tener que revisar el
+    panel manualmente.
+  </div>
+
+  <div class="card" style="border-top:4px solid var(--red);margin-bottom:20px;">
     <div style="display:flex;align-items:flex-start;gap:20px;flex-wrap:wrap;">
-      <div style="font-size:48px;">📧</div>
-      <div style="flex:1;min-width:220px;">
-        <p class="card-title">Email de lead caliente — llega en segundos</p>
-        <p>El correo incluye: nombre completo, teléfono de WhatsApp, intención (comprar/alquilar), tipo de propiedad, presupuesto, zona, plazo y si tiene preaprobación bancaria. Con un clic en el número podés llamar o escribirle directamente.</p>
+      <div style="font-size:52px;line-height:1;">📧</div>
+      <div style="flex:1;min-width:200px;">
+        <p class="card-title"><span class="ico"></span> Email de lead caliente — llega en segundos</p>
+        <p>El correo incluye: <strong>nombre completo, número de WhatsApp, intención</strong> (comprar/alquilar), tipo de propiedad buscada, presupuesto, zona preferida, plazo de mudanza y si tiene preaprobación bancaria. Toda la información lista para llamar.</p>
       </div>
     </div>
   </div>
 
-  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-top:16px;">
+  <div class="grid-3">
     <div class="card" style="text-align:center;">
-      <div style="font-size:32px;margin-bottom:8px;">⚡</div>
-      <p style="font-weight:700;font-size:15px;color:#1a1a2e;">Notificación inmediata</p>
-      <p style="font-size:13px;color:#666;">El email llega mientras el interesado todavía está en la conversación.</p>
+      <div style="font-size:32px;margin-bottom:10px;">⚡</div>
+      <p class="card-title" style="justify-content:center;">Inmediata</p>
+      <p>El email llega mientras el interesado todavía está activo en la conversación.</p>
     </div>
     <div class="card" style="text-align:center;">
-      <div style="font-size:32px;margin-bottom:8px;">📋</div>
-      <p style="font-weight:700;font-size:15px;color:#1a1a2e;">Datos completos</p>
-      <p style="font-size:13px;color:#666;">No hace falta preguntar nada — el agente ya recopiló todo lo necesario.</p>
+      <div style="font-size:32px;margin-bottom:10px;">🎯</div>
+      <p class="card-title" style="justify-content:center;">Solo lo relevante</p>
+      <p>No llegan alertas de leads fríos o tibios. El asesor recibe solo quien realmente vale.</p>
     </div>
     <div class="card" style="text-align:center;">
-      <div style="font-size:32px;margin-bottom:8px;">🎯</div>
-      <p style="font-weight:700;font-size:15px;color:#1a1a2e;">Solo lo importante</p>
-      <p style="font-size:13px;color:#666;">No llegan notificaciones de leads fríos. El asesor solo se enfoca en los que valen.</p>
+      <div style="font-size:32px;margin-bottom:10px;">📋</div>
+      <p class="card-title" style="justify-content:center;">Datos completos</p>
+      <p>No hace falta preguntar nada. El agente ya recopiló todo durante la conversación.</p>
     </div>
   </div>
 </div>
 
-<!-- ══════════════════════════════════════════════
-     SECCIÓN 6 — COMPONENTES (VERSIÓN SIMPLE)
-══════════════════════════════════════════════ -->
-<div class="section">
-  <h2 class="section-title">¿Con qué está construido?</h2>
-  <p class="section-intro">
-    El sistema usa tecnologías modernas y confiables. Esta sección es solo informativa —
-    no hace falta entender los detalles técnicos para usarlo.
-  </p>
+<hr class="divider">
 
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
-    <div class="card">
-      <p class="card-title">🤖 La inteligencia artificial</p>
-      <p>El cerebro del agente es <strong>Claude</strong>, la IA de Anthropic — la misma tecnología detrás de los mejores asistentes de IA del mundo. Es quien entiende los mensajes y genera respuestas naturales.</p>
-    </div>
-    <div class="card">
-      <p class="card-title">💬 El canal de WhatsApp</p>
-      <p>La conexión con WhatsApp se hace a través de <strong>Evolution API</strong>, una plataforma que permite conectar números de WhatsApp reales a sistemas de automatización de forma segura.</p>
-    </div>
-    <div class="card">
-      <p class="card-title">🗄️ El almacenamiento de datos</p>
-      <p>Todos los leads, conversaciones y propiedades se guardan en una <strong>base de datos segura</strong> en el servidor. Los datos no se comparten con nadie externo.</p>
-    </div>
-    <div class="card">
-      <p class="card-title">☁️ El servidor</p>
-      <p>El sistema corre las 24 horas en un <strong>servidor en la nube</strong> (EasyPanel), accesible desde cualquier lugar con internet. No depende de ninguna computadora local.</p>
+<!-- ════════════════════════════════════
+     SECCIÓN 6 — COMPONENTES
+════════════════════════════════════ -->
+<div class="section" id="s6">
+  <div class="section-header">
+    <div class="section-num">6</div>
+    <div class="section-info">
+      <p class="section-label">Arquitectura</p>
+      <h2 class="section-title">Componentes del sistema</h2>
     </div>
   </div>
 
-  <div class="card" style="margin-top:20px;">
-    <p class="card-title" style="margin-bottom:14px;">Los componentes en una mirada</p>
+  <div class="section-intro">
+    Esta sección es solo informativa — no hace falta entender los detalles técnicos
+    para usar el sistema. Está incluida para quienes deseen conocer las tecnologías
+    que lo hacen funcionar.
+  </div>
+
+  <div class="grid-2" style="margin-bottom:20px;">
+    <div class="card">
+      <p class="card-title"><span class="ico">🤖</span> Inteligencia artificial — Claude</p>
+      <p>El cerebro del agente es <strong>Claude</strong>, la IA desarrollada por Anthropic. Es quien lee los mensajes, entiende el contexto y genera respuestas naturales en español. Puede procesar miles de conversaciones simultáneamente.</p>
+    </div>
+    <div class="card">
+      <p class="card-title"><span class="ico">💬</span> Canal de WhatsApp — Evolution API</p>
+      <p>La conexión con WhatsApp real se realiza a través de <strong>Evolution API</strong>, una plataforma que permite conectar números de WhatsApp a sistemas de automatización de forma segura y estable.</p>
+    </div>
+    <div class="card">
+      <p class="card-title"><span class="ico">🗄️</span> Base de datos</p>
+      <p>Todos los leads, conversaciones y propiedades se almacenan en una <strong>base de datos segura en el servidor</strong>. Los datos son exclusivos de la inmobiliaria y no se comparten con terceros.</p>
+    </div>
+    <div class="card">
+      <p class="card-title"><span class="ico">☁️</span> Servidor en la nube — EasyPanel</p>
+      <p>El sistema funciona las 24 horas en un <strong>servidor en la nube</strong> alojado en EasyPanel. No depende de ninguna computadora local y es accesible desde cualquier parte del mundo.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <p class="card-title" style="margin-bottom:16px;"><span class="ico">🔧</span> Resumen de componentes</p>
     <div class="tech-row">
-      <div class="tech-pill">🤖 Claude AI — Inteligencia</div>
-      <div class="tech-pill">💬 Evolution API — WhatsApp</div>
-      <div class="tech-pill">📧 Gmail — Notificaciones</div>
+      <div class="tech-pill">🤖 Claude AI — Inteligencia conversacional</div>
+      <div class="tech-pill">💬 Evolution API — Conexión WhatsApp</div>
+      <div class="tech-pill">📧 Gmail SMTP — Notificaciones email</div>
       <div class="tech-pill">☁️ EasyPanel — Servidor 24/7</div>
       <div class="tech-pill">🗄️ SQLite — Base de datos</div>
-      <div class="tech-pill">🐍 Python FastAPI — Motor</div>
+      <div class="tech-pill">🐍 Python + FastAPI — Motor del sistema</div>
     </div>
   </div>
 </div>
 
-<!-- ══════════════════════════════════════════════
-     SECCIÓN 7 — BENEFICIOS
-══════════════════════════════════════════════ -->
-<div class="section">
-  <h2 class="section-title">¿Qué gana la inmobiliaria?</h2>
+<hr class="divider">
 
-  <div class="benefits-grid">
-    <div class="benefit-item">
-      <span class="benefit-icon">⏰</span>
+<!-- ════════════════════════════════════
+     SECCIÓN 7 — BENEFICIOS
+════════════════════════════════════ -->
+<div class="section" id="s7">
+  <div class="section-header">
+    <div class="section-num">7</div>
+    <div class="section-info">
+      <p class="section-label">Valor del producto</p>
+      <h2 class="section-title">Beneficios para la inmobiliaria</h2>
+    </div>
+  </div>
+
+  <div class="grid-2" style="margin-bottom:24px;">
+    <div class="benefit-card">
+      <div class="benefit-ico">⏰</div>
       <div>
         <h4>Atención 24/7 sin costo adicional</h4>
-        <p>El agente responde a las 3 AM, los fines de semana y los feriados. Ningún interesado queda sin respuesta por fuera del horario laboral.</p>
+        <p>El agente responde a las 3 de la madrugada, los fines de semana y los feriados. Ningún interesado queda sin respuesta por fuera del horario laboral.</p>
       </div>
     </div>
-    <div class="benefit-item">
-      <span class="benefit-icon">🎯</span>
+    <div class="benefit-card">
+      <div class="benefit-ico">🎯</div>
       <div>
         <h4>El asesor solo habla con compradores reales</h4>
-        <p>En lugar de atender 50 consultas, el asesor recibe solo las 5 o 10 personas que realmente tienen posibilidades de cerrar un negocio.</p>
+        <p>En lugar de atender 50 consultas, el asesor recibe únicamente las que tienen posibilidades reales de cerrar. Más foco, menos tiempo perdido.</p>
       </div>
     </div>
-    <div class="benefit-item">
-      <span class="benefit-icon">📈</span>
+    <div class="benefit-card">
+      <div class="benefit-ico">📈</div>
       <div>
-        <h4>Más cierres, menos tiempo perdido</h4>
-        <p>Al responder en segundos y calificar al instante, los leads calientes no se enfrían esperando. Se actúa en el momento justo.</p>
+        <h4>Más cierres en menos tiempo</h4>
+        <p>Al responder en segundos y calificar al instante, los leads calientes no se enfrían esperando. Se actúa en el momento exacto.</p>
       </div>
     </div>
-    <div class="benefit-item">
-      <span class="benefit-icon">💼</span>
+    <div class="benefit-card">
+      <div class="benefit-ico">💼</div>
       <div>
         <h4>Catálogo siempre actualizado</h4>
-        <p>Con un clic se sube un nuevo catálogo o se marca una propiedad como vendida. El agente lo refleja de inmediato en todas las conversaciones.</p>
+        <p>Un clic sube un nuevo catálogo o marca una propiedad como vendida. El agente lo refleja de inmediato en todas las conversaciones activas.</p>
       </div>
     </div>
-    <div class="benefit-item">
-      <span class="benefit-icon">🗂️</span>
+    <div class="benefit-card">
+      <div class="benefit-ico">🗂️</div>
       <div>
-        <h4>Historial organizado de todos los leads</h4>
-        <p>Cada persona que contactó queda registrada con su conversación completa, datos de contacto y puntaje. Nunca más se pierde un interesado.</p>
+        <h4>Historial ordenado de todos los leads</h4>
+        <p>Cada persona queda registrada con su conversación completa, datos de contacto y puntaje. Nunca más se pierde un interesado entre mensajes.</p>
       </div>
     </div>
-    <div class="benefit-item">
-      <span class="benefit-icon">🔒</span>
+    <div class="benefit-card">
+      <div class="benefit-ico">🔒</div>
       <div>
         <h4>Panel seguro y privado</h4>
-        <p>El acceso al panel de administración está protegido por contraseña. Los datos de los leads son exclusivos de la inmobiliaria.</p>
+        <p>El acceso está protegido con contraseña. Los datos de los leads son exclusivos de la inmobiliaria y no se comparten con ningún tercero.</p>
       </div>
     </div>
   </div>
 </div>
 
-<!-- ══════════════════════════════════════════════
-     HIGHLIGHT FINAL
-══════════════════════════════════════════════ -->
+<!-- ════════════════════════════════════
+     CIERRE
+════════════════════════════════════ -->
 <div class="highlight">
   <h2>El Filtro de Oro trabaja mientras vos descansás</h2>
   <p>
-    Cada interesado que escribe por WhatsApp recibe atención inmediata, ve el catálogo actualizado
-    y es evaluado automáticamente. Cuando llegás a la oficina, ya tenés la lista de
-    quién vale la pena llamar primero.
+    Cada interesado recibe atención inmediata, ve el catálogo actualizado y es evaluado
+    automáticamente. Cuando llegás a la oficina, ya tenés la lista de a quién llamar primero.
   </p>
 </div>
 
-<!-- ══════════════════════════════════════════════
-     RESUMEN VISUAL
-══════════════════════════════════════════════ -->
-<div class="section">
-  <h2 class="section-title">Resumen en una página</h2>
-
-  <div class="card">
-    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:24px;text-align:center;">
-      <div>
-        <div style="font-size:40px;margin-bottom:8px;">💬</div>
-        <p style="font-weight:700;font-size:15px;color:#1a1a2e;margin-bottom:6px;">El interesado escribe</p>
-        <p style="font-size:13px;color:#666;">Por WhatsApp, a cualquier hora</p>
-      </div>
-      <div>
-        <div style="font-size:40px;margin-bottom:8px;">🤖</div>
-        <p style="font-weight:700;font-size:15px;color:#1a1a2e;margin-bottom:6px;">Jarvis atiende</p>
-        <p style="font-size:13px;color:#666;">Muestra propiedades y qualifica en la misma conversación</p>
-      </div>
-      <div>
-        <div style="font-size:40px;margin-bottom:8px;">⭐</div>
-        <p style="font-weight:700;font-size:15px;color:#1a1a2e;margin-bottom:6px;">El sistema puntúa</p>
-        <p style="font-size:13px;color:#666;">HOT, WARM o COLD según sus respuestas</p>
-      </div>
-      <div>
-        <div style="font-size:40px;margin-bottom:8px;">📧</div>
-        <p style="font-weight:700;font-size:15px;color:#1a1a2e;margin-bottom:6px;">Alerta al asesor</p>
-        <p style="font-size:13px;color:#666;">Email inmediato solo para leads HOT</p>
-      </div>
-      <div>
-        <div style="font-size:40px;margin-bottom:8px;">🗂️</div>
-        <p style="font-weight:700;font-size:15px;color:#1a1a2e;margin-bottom:6px;">Todo queda guardado</p>
-        <p style="font-size:13px;color:#666;">CRM con conversación, datos y estado</p>
-      </div>
-      <div>
-        <div style="font-size:40px;margin-bottom:8px;">🏡</div>
-        <p style="font-weight:700;font-size:15px;color:#1a1a2e;margin-bottom:6px;">El asesor cierra</p>
-        <p style="font-size:13px;color:#666;">Solo invierte tiempo en quien realmente quiere comprar</p>
-      </div>
-    </div>
+<!-- Footer -->
+<div class="doc-footer">
+  <div class="brand">🏠 El Filtro de <span>Oro</span></div>
+  <div class="meta">
+    Asistente inteligente de ventas para inmobiliarias<br>
+    Desarrollado por <strong>Gabi</strong> · Agencia de IA · 2026
   </div>
 </div>
 
-<!-- ══════════════════════════════════════════════
-     FOOTER
-══════════════════════════════════════════════ -->
-<div class="footer">
-  <p style="font-size:20px;margin-bottom:8px;">🏠</p>
-  <p><strong>El Filtro de Oro</strong> — Asistente inteligente de ventas para inmobiliarias</p>
-  <p style="margin-top:6px;">Desarrollado por <strong>Gabi</strong> · Agencia de IA · 2026</p>
-</div>
-
-</div><!-- /page -->
+</div><!-- /doc -->
 </body>
 </html>
