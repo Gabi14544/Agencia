@@ -36,10 +36,10 @@ def _build_html(lead: Lead) -> str:
     def row(label: str, value: str) -> str:
         return f"""
         <tr>
-          <td style="padding:10px 16px;background:#f8f9fa;font-weight:600;
-                     color:#495057;width:160px;border-bottom:1px solid #e9ecef;">{label}</td>
-          <td style="padding:10px 16px;color:#212529;border-bottom:1px solid #e9ecef;">
-            {value or '<span style="color:#adb5bd;">No especificado</span>'}
+          <td style="padding:10px 16px;background:#111111;font-weight:600;
+                     color:rgba(255,255,255,.5);width:160px;border-bottom:1px solid #2A2A2A;">{label}</td>
+          <td style="padding:10px 16px;color:#FFFFFF;border-bottom:1px solid #2A2A2A;">
+            {value or '<span style="color:rgba(255,255,255,.35);">No especificado</span>'}
           </td>
         </tr>"""
 
@@ -49,24 +49,36 @@ def _build_html(lead: Lead) -> str:
         else None
     )
 
+    notes_block = (
+        '<tr><td style="padding:8px 32px 8px;">'
+        '<p style="margin:0 0 6px;font-size:11px;font-weight:700;color:rgba(255,255,255,.4);'
+        'letter-spacing:1.5px;text-transform:uppercase;">Notas adicionales</p>'
+        '<p style="margin:0;padding:12px 16px;background:rgba(245,158,11,.1);'
+        'border-left:3px solid #F59E0B;border-radius:4px;'
+        'color:rgba(255,255,255,.75);font-size:14px;">'
+        + lead.notes +
+        '</p></td></tr>'
+        if lead.notes else ""
+    )
+
     return f"""<!DOCTYPE html>
 <html lang="es">
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
-<body style="margin:0;padding:0;background:#f1f3f5;font-family:'Segoe UI',Arial,sans-serif;">
-  <table width="100%" cellpadding="0" cellspacing="0" style="background:#f1f3f5;padding:32px 0;">
+<body style="margin:0;padding:0;background:#0A0A0A;font-family:'Segoe UI',Arial,sans-serif;">
+  <table width="100%" cellpadding="0" cellspacing="0" style="background:#0A0A0A;padding:32px 0;">
     <tr><td align="center">
       <table width="600" cellpadding="0" cellspacing="0"
-             style="background:#ffffff;border-radius:12px;overflow:hidden;
-                    box-shadow:0 4px 24px rgba(0,0,0,.08);">
+             style="background:#1A1A1A;border-radius:12px;overflow:hidden;
+                    box-shadow:0 4px 24px rgba(0,0,0,.4);">
 
         <!-- HEADER -->
         <tr>
-          <td style="background:linear-gradient(135deg,#e63946,#c1121f);
+          <td style="background:#0A0A0A;border-bottom:2px solid #00E5FF;
                      padding:28px 32px;text-align:center;">
-            <p style="margin:0 0 6px;font-size:13px;color:rgba(255,255,255,.8);
+            <p style="margin:0 0 6px;font-size:13px;color:rgba(0,229,255,.8);
                       letter-spacing:2px;text-transform:uppercase;">Nuevo lead calificado</p>
-            <h1 style="margin:0;font-size:32px;color:#ffffff;">🔥 Lead HOT</h1>
-            <p style="margin:8px 0 0;font-size:22px;color:#ffe0e0;font-weight:700;">
+            <h1 style="margin:0;font-size:32px;color:#FFFFFF;">🔥 Lead HOT</h1>
+            <p style="margin:8px 0 0;font-size:22px;color:#00E5FF;font-weight:700;">
               Score {lead.score}/10
             </p>
           </td>
@@ -74,12 +86,16 @@ def _build_html(lead: Lead) -> str:
 
         <!-- CONTACT BANNER -->
         <tr>
-          <td style="background:#212529;padding:16px 32px;text-align:center;">
-            <p style="margin:0;font-size:18px;color:#ffffff;font-weight:600;">
+          <td style="background:#0A0A0A;padding:16px 32px;text-align:center;">
+            <p style="margin:0;font-size:18px;color:#FFFFFF;font-weight:600;">
               {lead.name or 'Nombre no registrado'}
             </p>
-            <p style="margin:4px 0 0;font-size:15px;color:#adb5bd;">
-              📱 +{lead.phone_number}
+            <p style="margin:8px 0 0;display:inline-block;">
+              <span style="display:inline-block;padding:4px 14px;
+                           background:rgba(0,229,255,.15);border-radius:20px;
+                           color:#00E5FF;font-size:14px;font-weight:600;">
+                📱 +{lead.phone_number}
+              </span>
             </p>
           </td>
         </tr>
@@ -87,10 +103,11 @@ def _build_html(lead: Lead) -> str:
         <!-- DETAILS TABLE -->
         <tr>
           <td style="padding:24px 32px 8px;">
-            <p style="margin:0 0 12px;font-size:11px;font-weight:700;color:#868e96;
+            <p style="margin:0 0 12px;font-size:11px;font-weight:700;
+                      color:rgba(255,255,255,.4);
                       letter-spacing:1.5px;text-transform:uppercase;">Datos de cualificación</p>
             <table width="100%" cellpadding="0" cellspacing="0"
-                   style="border-radius:8px;overflow:hidden;border:1px solid #e9ecef;">
+                   style="border-radius:8px;overflow:hidden;border:1px solid #2A2A2A;">
               {row("Intención", _INTENT_MAP.get(lead.intent or "", lead.intent))}
               {row("Tipo de propiedad", _TYPE_MAP.get(lead.property_type or "", lead.property_type))}
               {row("Presupuesto", budget)}
@@ -102,7 +119,7 @@ def _build_html(lead: Lead) -> str:
         </tr>
 
         <!-- NOTES -->
-        {'<tr><td style="padding:8px 32px 8px;"><p style="margin:0 0 6px;font-size:11px;font-weight:700;color:#868e96;letter-spacing:1.5px;text-transform:uppercase;">Notas adicionales</p><p style="margin:0;padding:12px 16px;background:#fff9db;border-left:3px solid #fcc419;border-radius:4px;color:#495057;font-size:14px;">' + lead.notes + '</p></td></tr>' if lead.notes else ''}
+        {notes_block}
 
         <!-- CTA -->
         <tr>
@@ -118,8 +135,8 @@ def _build_html(lead: Lead) -> str:
 
         <!-- FOOTER -->
         <tr>
-          <td style="padding:16px 32px 24px;text-align:center;border-top:1px solid #e9ecef;">
-            <p style="margin:0;font-size:12px;color:#adb5bd;">
+          <td style="padding:16px 32px 24px;text-align:center;border-top:1px solid #2A2A2A;">
+            <p style="margin:0;font-size:12px;color:rgba(255,255,255,.35);">
               {settings.agency_name} · Filtro de Oro · Notificación automática
             </p>
           </td>

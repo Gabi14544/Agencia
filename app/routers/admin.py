@@ -102,33 +102,40 @@ def _qs(**params) -> str:
 
 _STYLE = """
 <style>
+  /* ── SSI Identity Palette ──
+     #0A0A0A Negro Obsidiana  — fondo principal
+     #1A1A1A Gris Carbón      — cards, inputs
+     #00E5FF Cian Eléctrico   — acento, botones, HOT
+     #FFFFFF Blanco Puro      — textos
+  */
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: 'Segoe UI', system-ui, Arial, sans-serif; background: #f0f2f5; color: #212529; }
+  body { font-family: 'Segoe UI', system-ui, Arial, sans-serif; background: #0A0A0A; color: #FFFFFF; }
 
   /* ── Header ── */
   .header {
-    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+    background: #0A0A0A;
+    border-bottom: 1px solid #2A2A2A;
     padding: 0 32px; height: 64px;
     display: flex; align-items: center; justify-content: space-between;
-    box-shadow: 0 2px 16px rgba(0,0,0,.35);
+    box-shadow: 0 2px 16px rgba(0,0,0,.6);
     position: sticky; top: 0; z-index: 100;
   }
   .header-brand { display: flex; align-items: center; gap: 12px; color: #fff; font-size: 18px; font-weight: 700; }
   .header-brand .emoji { font-size: 22px; }
   .header-badge {
-    background: #e63946; color: #fff;
+    background: #00E5FF; color: #0A0A0A;
     font-size: 10px; font-weight: 700;
     padding: 2px 9px; border-radius: 20px;
     text-transform: uppercase; letter-spacing: 1px;
   }
   .btn-logout {
-    background: rgba(255,255,255,.1); color: #fff;
-    border: 1px solid rgba(255,255,255,.22);
+    background: rgba(0,229,255,.1); color: #00E5FF;
+    border: 1px solid rgba(0,229,255,.3);
     padding: 8px 18px; border-radius: 7px;
     cursor: pointer; font-size: 13px; font-weight: 500;
     text-decoration: none; transition: background .2s;
   }
-  .btn-logout:hover { background: rgba(255,255,255,.22); }
+  .btn-logout:hover { background: rgba(0,229,255,.2); }
 
   /* ── Layout ── */
   .main { max-width: 920px; margin: 0 auto; padding: 32px 20px; }
@@ -136,59 +143,60 @@ _STYLE = """
   /* ── Stats ── */
   .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 28px; }
   .stat-card {
-    background: #fff; border-radius: 14px;
-    padding: 22px 24px; box-shadow: 0 2px 10px rgba(0,0,0,.06);
+    background: #1A1A1A; border-radius: 14px;
+    padding: 22px 24px; box-shadow: 0 2px 10px rgba(0,0,0,.4);
     text-align: center; border-top: 3px solid transparent;
+    border: 1px solid #2A2A2A; border-top-width: 3px;
   }
-  .stat-card.accent { border-top-color: #e63946; }
-  .stat-card.success { border-top-color: #2d9e57; }
-  .stat-card .stat-value { font-size: 34px; font-weight: 700; color: #1a1a2e; line-height: 1; }
-  .stat-card.accent .stat-value { color: #e63946; }
-  .stat-card.success .stat-value { color: #2d9e57; font-size: 26px; }
-  .stat-card .stat-label { font-size: 11px; color: #868e96; text-transform: uppercase; letter-spacing: 1px; margin-top: 6px; }
+  .stat-card.accent { border-top-color: #00E5FF; }
+  .stat-card.success { border-top-color: #22C55E; }
+  .stat-card .stat-value { font-size: 34px; font-weight: 700; color: #FFFFFF; line-height: 1; }
+  .stat-card.accent .stat-value { color: #00E5FF; }
+  .stat-card.success .stat-value { color: #22C55E; font-size: 26px; }
+  .stat-card .stat-label { font-size: 11px; color: rgba(255,255,255,.45); text-transform: uppercase; letter-spacing: 1px; margin-top: 6px; }
 
   /* ── Cards ── */
-  .card { background: #fff; border-radius: 14px; box-shadow: 0 2px 10px rgba(0,0,0,.06); margin-bottom: 24px; overflow: hidden; }
+  .card { background: #1A1A1A; border-radius: 14px; box-shadow: 0 2px 10px rgba(0,0,0,.4); margin-bottom: 24px; overflow: hidden; border: 1px solid #2A2A2A; }
   .card-header {
-    padding: 18px 24px; border-bottom: 1px solid #f0f2f5;
+    padding: 18px 24px; border-bottom: 1px solid #2A2A2A;
     display: flex; align-items: center; gap: 10px;
   }
-  .card-header h2 { font-size: 15px; font-weight: 700; color: #1a1a2e; }
+  .card-header h2 { font-size: 15px; font-weight: 700; color: #FFFFFF; }
   .card-header .icon { font-size: 18px; }
   .card-body { padding: 24px; }
 
   /* ── Upload zone ── */
   .upload-zone {
-    border: 2px dashed #dee2e6; border-radius: 12px;
+    border: 2px dashed #2A2A2A; border-radius: 12px;
     padding: 42px 20px; text-align: center; cursor: pointer;
-    transition: all .2s; background: #fafbfc; position: relative;
+    transition: all .2s; background: #111111; position: relative;
   }
   .upload-zone:hover, .upload-zone.drag-over {
-    border-color: #e63946; background: #fff8f8;
+    border-color: #00E5FF; background: rgba(0,229,255,.06);
   }
   .upload-zone input[type=file] {
     position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%;
   }
   .upload-zone .up-icon { font-size: 44px; margin-bottom: 12px; }
-  .upload-zone .up-title { font-size: 16px; font-weight: 600; color: #495057; margin-bottom: 5px; }
-  .upload-zone .up-sub { font-size: 13px; color: #adb5bd; }
-  .upload-zone .file-chosen { font-size: 14px; font-weight: 600; color: #e63946; margin-top: 10px; display: none; }
+  .upload-zone .up-title { font-size: 16px; font-weight: 600; color: rgba(255,255,255,.75); margin-bottom: 5px; }
+  .upload-zone .up-sub { font-size: 13px; color: rgba(255,255,255,.35); }
+  .upload-zone .file-chosen { font-size: 14px; font-weight: 600; color: #00E5FF; margin-top: 10px; display: none; }
 
   /* ── Formats ── */
   .formats { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
-  .fmt { background: #f1f3f5; color: #495057; font-size: 12px; font-weight: 600; padding: 4px 13px; border-radius: 20px; }
+  .fmt { background: #222222; color: rgba(255,255,255,.7); font-size: 12px; font-weight: 600; padding: 4px 13px; border-radius: 20px; border: 1px solid #2A2A2A; }
 
   /* ── Buttons ── */
   .btn-upload {
     display: block; width: 100%; margin-top: 18px;
     padding: 14px; border-radius: 9px; border: none;
-    background: #e63946; color: #fff;
+    background: #00E5FF; color: #0A0A0A;
     font-size: 15px; font-weight: 700; cursor: pointer;
     transition: background .2s, transform .1s;
   }
-  .btn-upload:hover { background: #c1121f; }
+  .btn-upload:hover { background: #00B8D4; }
   .btn-upload:active { transform: scale(.98); }
-  .btn-upload:disabled { background: #ced4da; cursor: not-allowed; }
+  .btn-upload:disabled { background: #2A2A2A; color: rgba(255,255,255,.3); cursor: not-allowed; }
 
   /* ── Alerts ── */
   .alert {
@@ -196,56 +204,58 @@ _STYLE = """
     font-size: 14px; font-weight: 500;
     display: flex; align-items: center; gap: 10px;
   }
-  .alert-success { background: #d3f9d8; color: #1b5e34; border: 1px solid #b2f2bb; }
-  .alert-error   { background: #ffe3e3; color: #c0392b; border: 1px solid #ffc9c9; }
+  .alert-success { background: rgba(34,197,94,.12); color: #22C55E; border: 1px solid rgba(34,197,94,.3); }
+  .alert-error   { background: rgba(239,68,68,.12); color: #EF4444; border: 1px solid rgba(239,68,68,.3); }
 
   /* ── Table ── */
   .tbl-wrap { overflow-x: auto; }
   table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
   th {
     text-align: left; padding: 10px 16px;
-    font-size: 11px; font-weight: 700; color: #868e96;
+    font-size: 11px; font-weight: 700; color: rgba(255,255,255,.45);
     text-transform: uppercase; letter-spacing: 1px;
-    border-bottom: 2px solid #f0f2f5; white-space: nowrap;
+    border-bottom: 2px solid #2A2A2A; white-space: nowrap;
   }
-  td { padding: 12px 16px; border-bottom: 1px solid #f8f9fa; color: #495057; vertical-align: middle; }
+  td { padding: 12px 16px; border-bottom: 1px solid #222222; color: rgba(255,255,255,.75); vertical-align: middle; }
   tr:last-child td { border-bottom: none; }
-  tbody tr:hover td { background: #fafafa; }
-  .empty-row td { text-align: center; color: #adb5bd; padding: 32px; font-size: 13px; }
+  tbody tr:hover td { background: #111111; }
+  .empty-row td { text-align: center; color: rgba(255,255,255,.3); padding: 32px; font-size: 13px; }
 
   /* ── Badges ── */
   .badge { display: inline-block; padding: 3px 11px; border-radius: 20px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; }
-  .badge-active   { background: #d3f9d8; color: #1b5e34; }
-  .badge-inactive { background: #f1f3f5; color: #868e96; }
+  .badge-active   { background: rgba(34,197,94,.15); color: #22C55E; }
+  .badge-inactive { background: #222222; color: rgba(255,255,255,.45); }
 
   /* ── Login ── */
   .login-wrap {
     min-height: 100vh; display: flex; align-items: center; justify-content: center;
-    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 55%, #0f3460 100%);
+    background: #0A0A0A;
   }
   .login-card {
-    background: #fff; border-radius: 18px;
+    background: #1A1A1A; border-radius: 18px;
     padding: 52px 44px; width: 100%; max-width: 400px;
-    box-shadow: 0 24px 64px rgba(0,0,0,.35);
+    box-shadow: 0 24px 64px rgba(0,0,0,.6);
+    border: 1px solid #2A2A2A;
   }
   .login-logo { text-align: center; margin-bottom: 36px; }
   .login-logo .lg-icon { font-size: 52px; }
-  .login-logo h1 { font-size: 22px; font-weight: 700; color: #1a1a2e; margin-top: 12px; }
-  .login-logo p  { font-size: 13px; color: #868e96; margin-top: 4px; }
+  .login-logo h1 { font-size: 22px; font-weight: 700; color: #FFFFFF; margin-top: 12px; }
+  .login-logo p  { font-size: 13px; color: rgba(255,255,255,.45); margin-top: 4px; }
   .form-group { margin-bottom: 22px; }
-  .form-group label { display: block; font-size: 13px; font-weight: 600; color: #495057; margin-bottom: 8px; }
+  .form-group label { display: block; font-size: 13px; font-weight: 600; color: rgba(255,255,255,.7); margin-bottom: 8px; }
   .form-group input[type=password] {
-    width: 100%; padding: 13px 16px; border: 1.5px solid #dee2e6;
+    width: 100%; padding: 13px 16px; border: 1.5px solid #2A2A2A;
     border-radius: 9px; font-size: 15px; outline: none; transition: border-color .2s;
+    background: #111111; color: #FFFFFF;
   }
-  .form-group input[type=password]:focus { border-color: #e63946; box-shadow: 0 0 0 3px rgba(230,57,70,.12); }
+  .form-group input[type=password]:focus { border-color: #00E5FF; box-shadow: 0 0 0 3px rgba(0,229,255,.12); }
   .btn-login {
     display: block; width: 100%; padding: 14px;
-    background: #e63946; color: #fff; border: none; border-radius: 9px;
+    background: #00E5FF; color: #0A0A0A; border: none; border-radius: 9px;
     font-size: 16px; font-weight: 700; cursor: pointer; transition: background .2s;
   }
-  .btn-login:hover { background: #c1121f; }
-  .login-footer { text-align: center; margin-top: 20px; font-size: 12px; color: #adb5bd; }
+  .btn-login:hover { background: #00B8D4; }
+  .login-footer { text-align: center; margin-top: 20px; font-size: 12px; color: rgba(255,255,255,.3); }
 
   /* ── Responsive ── */
   @media (max-width: 620px) {
@@ -257,48 +267,48 @@ _STYLE = """
   }
 
   /* ── CRM: Tabs de navegación ── */
-  .nav-tabs { display:flex; gap:4px; border-bottom:2px solid #e9ecef; margin-bottom:28px; }
-  .nav-tab { padding:10px 20px; border-radius:8px 8px 0 0; font-size:13px; font-weight:600; color:#868e96; text-decoration:none; border:1px solid transparent; border-bottom:none; transition:all .15s; }
-  .nav-tab:hover { color:#1a1a2e; background:#f8f9fa; }
-  .nav-tab.active { color:#e63946; background:#fff; border-color:#e9ecef; border-bottom-color:#fff; margin-bottom:-2px; }
+  .nav-tabs { display:flex; gap:4px; border-bottom:2px solid #2A2A2A; margin-bottom:28px; }
+  .nav-tab { padding:10px 20px; border-radius:8px 8px 0 0; font-size:13px; font-weight:600; color:rgba(255,255,255,.45); text-decoration:none; border:1px solid transparent; border-bottom:none; transition:all .15s; }
+  .nav-tab:hover { color:#FFFFFF; background:#1A1A1A; }
+  .nav-tab.active { color:#00E5FF; background:#1A1A1A; border-color:#2A2A2A; border-bottom-color:#1A1A1A; margin-bottom:-2px; }
 
   /* ── CRM: Filtros ── */
   .filters-bar { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:20px; }
-  .filter-select, .filter-input { padding:8px 12px; border:1.5px solid #dee2e6; border-radius:8px; font-size:13px; background:#fff; color:#495057; outline:none; transition:border-color .2s; }
-  .filter-select:focus, .filter-input:focus { border-color:#e63946; }
+  .filter-select, .filter-input { padding:8px 12px; border:1.5px solid #2A2A2A; border-radius:8px; font-size:13px; background:#1A1A1A; color:#FFFFFF; outline:none; transition:border-color .2s; }
+  .filter-select:focus, .filter-input:focus { border-color:#00E5FF; }
   .filter-input { min-width:180px; }
-  .btn-filter { padding:8px 18px; background:#1a1a2e; color:#fff; border:none; border-radius:8px; font-size:13px; font-weight:600; cursor:pointer; text-decoration:none; transition:background .2s; }
-  .btn-filter:hover { background:#16213e; }
-  .btn-export { padding:8px 18px; background:#2d9e57; color:#fff; border:none; border-radius:8px; font-size:13px; font-weight:600; text-decoration:none; margin-left:auto; transition:background .2s; }
-  .btn-export:hover { background:#217a42; }
+  .btn-filter { padding:8px 18px; background:#00E5FF; color:#0A0A0A; border:none; border-radius:8px; font-size:13px; font-weight:700; cursor:pointer; text-decoration:none; transition:background .2s; }
+  .btn-filter:hover { background:#00B8D4; }
+  .btn-export { padding:8px 18px; background:#00E5FF; color:#0A0A0A; border:none; border-radius:8px; font-size:13px; font-weight:700; text-decoration:none; margin-left:auto; transition:background .2s; }
+  .btn-export:hover { background:#00B8D4; }
 
   /* ── CRM: Tabla clickeable ── */
   tbody tr.clickable { cursor:pointer; }
-  tbody tr.clickable:hover td { background:#fff4f4; }
+  tbody tr.clickable:hover td { background:rgba(0,229,255,.05); }
 
   /* ── CRM: Score pill ── */
   .score-pill { display:inline-block; width:28px; height:28px; border-radius:50%; font-size:12px; font-weight:700; text-align:center; line-height:28px; }
-  .score-high { background:#d3f9d8; color:#1b5e34; }
-  .score-mid  { background:#fff3bf; color:#7c5d00; }
-  .score-low  { background:#ffe3e3; color:#c0392b; }
+  .score-high { background:rgba(0,229,255,.2); color:#00E5FF; }
+  .score-mid  { background:rgba(245,158,11,.2); color:#F59E0B; }
+  .score-low  { background:rgba(239,68,68,.2); color:#EF4444; }
 
   /* ── CRM: Badges semánticos ── */
-  .badge-hot  { background:#ffe3e3; color:#c0392b; }
-  .badge-warm { background:#fff3bf; color:#7c5d00; }
-  .badge-cold { background:#e7f5ff; color:#1864ab; }
-  .badge-qualifying { background:#f1f3f5; color:#495057; }
-  .badge-qualified  { background:#d3f9d8; color:#1b5e34; }
-  .badge-notified   { background:#e7f5ff; color:#1864ab; }
-  .badge-contacted  { background:#e5dbff; color:#5f3dc4; }
-  .badge-won  { background:#d3f9d8; color:#1b5e34; }
-  .badge-lost { background:#ffe3e3; color:#c0392b; }
+  .badge-hot  { background:rgba(0,229,255,.15); color:#00E5FF; }
+  .badge-warm { background:rgba(245,158,11,.15); color:#F59E0B; }
+  .badge-cold { background:rgba(96,165,250,.15); color:#60A5FA; }
+  .badge-qualifying { background:#222222; color:rgba(255,255,255,.6); }
+  .badge-qualified  { background:rgba(34,197,94,.15); color:#22C55E; }
+  .badge-notified   { background:rgba(0,229,255,.15); color:#00E5FF; }
+  .badge-contacted  { background:rgba(167,139,250,.15); color:#A78BFA; }
+  .badge-won  { background:rgba(34,197,94,.15); color:#22C55E; }
+  .badge-lost { background:rgba(239,68,68,.15); color:#EF4444; }
 
   /* ── CRM: Paginación ── */
   .pagination { display:flex; justify-content:center; align-items:center; gap:12px; padding:20px 0 8px; }
-  .page-btn { padding:7px 18px; border:1.5px solid #dee2e6; border-radius:8px; font-size:13px; font-weight:600; color:#495057; text-decoration:none; background:#fff; transition:all .15s; }
-  .page-btn:hover { border-color:#e63946; color:#e63946; }
-  .page-btn.disabled { color:#ced4da; pointer-events:none; border-color:#f1f3f5; }
-  .page-info { font-size:13px; color:#868e96; }
+  .page-btn { padding:7px 18px; border:1.5px solid #2A2A2A; border-radius:8px; font-size:13px; font-weight:600; color:rgba(255,255,255,.7); text-decoration:none; background:#1A1A1A; transition:all .15s; }
+  .page-btn:hover { border-color:#00E5FF; color:#00E5FF; }
+  .page-btn.disabled { color:rgba(255,255,255,.2); pointer-events:none; border-color:#222222; }
+  .page-info { font-size:13px; color:rgba(255,255,255,.45); }
 
   /* ── CRM: Stats 4 columnas ── */
   .stats-4 { grid-template-columns:repeat(4, 1fr); }
@@ -306,14 +316,14 @@ _STYLE = """
   /* ── CRM: Detalle de lead ── */
   .lead-detail-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:16px; }
   .detail-row { display:flex; flex-direction:column; gap:3px; }
-  .detail-label { font-size:10px; font-weight:700; color:#adb5bd; text-transform:uppercase; letter-spacing:1px; }
-  .detail-value { font-size:14px; color:#212529; font-weight:500; }
+  .detail-label { font-size:10px; font-weight:700; color:rgba(255,255,255,.35); text-transform:uppercase; letter-spacing:1px; }
+  .detail-value { font-size:14px; color:#FFFFFF; font-weight:500; }
 
   /* ── CRM: Chat ── */
   .chat-wrap { display:flex; flex-direction:column; gap:12px; padding:4px 0; }
   .chat-msg { max-width:78%; padding:10px 14px; border-radius:12px; font-size:13.5px; line-height:1.5; white-space:pre-wrap; word-break:break-word; }
-  .chat-msg.user      { align-self:flex-end;   background:#e63946; color:#fff; border-bottom-right-radius:3px; }
-  .chat-msg.assistant { align-self:flex-start; background:#f1f3f5; color:#212529; border-bottom-left-radius:3px; }
+  .chat-msg.user      { align-self:flex-end;   background:#00E5FF; color:#0A0A0A; border-bottom-right-radius:3px; }
+  .chat-msg.assistant { align-self:flex-start; background:#222222; color:#FFFFFF; border-bottom-left-radius:3px; }
   .chat-time { font-size:10px; opacity:.65; margin-top:4px; }
   .chat-msg.user .chat-time { text-align:right; }
 
@@ -321,27 +331,27 @@ _STYLE = """
   .action-bar { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:20px; }
   .btn-whatsapp { padding:10px 20px; background:#25d366; color:#fff; border:none; border-radius:8px; font-size:14px; font-weight:700; text-decoration:none; transition:background .2s; }
   .btn-whatsapp:hover { background:#1aab55; }
-  .btn-back { padding:10px 18px; background:#f1f3f5; color:#495057; border:none; border-radius:8px; font-size:14px; font-weight:600; text-decoration:none; transition:background .2s; }
-  .btn-back:hover { background:#e9ecef; }
+  .btn-back { padding:10px 18px; background:#1A1A1A; color:rgba(255,255,255,.7); border:1px solid #2A2A2A; border-radius:8px; font-size:14px; font-weight:600; text-decoration:none; transition:all .2s; }
+  .btn-back:hover { background:#222222; color:#FFFFFF; }
   .status-form { display:flex; gap:8px; align-items:center; margin-left:auto; }
-  .btn-update { padding:10px 18px; background:#e63946; color:#fff; border:none; border-radius:8px; font-size:13px; font-weight:700; cursor:pointer; transition:background .2s; }
-  .btn-update:hover { background:#c1121f; }
+  .btn-update { padding:10px 18px; background:#00E5FF; color:#0A0A0A; border:none; border-radius:8px; font-size:13px; font-weight:700; cursor:pointer; transition:background .2s; }
+  .btn-update:hover { background:#00B8D4; }
 
   /* ── CRM: Formulario de edición ── */
   .edit-form .form-row { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px; }
   .edit-form .form-field { display:flex; flex-direction:column; gap:6px; }
-  .edit-form label { font-size:12px; font-weight:600; color:#495057; }
-  .edit-form input[type=text], .edit-form input[type=number], .edit-form select { padding:10px 12px; border:1.5px solid #dee2e6; border-radius:8px; font-size:14px; outline:none; transition:border-color .2s; background:#fff; width:100%; }
-  .edit-form input:focus, .edit-form select:focus { border-color:#e63946; }
-  .btn-save { padding:12px 28px; background:#e63946; color:#fff; border:none; border-radius:8px; font-size:15px; font-weight:700; cursor:pointer; transition:background .2s; }
-  .btn-save:hover { background:#c1121f; }
+  .edit-form label { font-size:12px; font-weight:600; color:rgba(255,255,255,.6); }
+  .edit-form input[type=text], .edit-form input[type=number], .edit-form select { padding:10px 12px; border:1.5px solid #2A2A2A; border-radius:8px; font-size:14px; outline:none; transition:border-color .2s; background:#111111; color:#FFFFFF; width:100%; }
+  .edit-form input:focus, .edit-form select:focus { border-color:#00E5FF; }
+  .btn-save { padding:12px 28px; background:#00E5FF; color:#0A0A0A; border:none; border-radius:8px; font-size:15px; font-weight:700; cursor:pointer; transition:background .2s; }
+  .btn-save:hover { background:#00B8D4; }
   @media (max-width:620px) { .edit-form .form-row { grid-template-columns:1fr; } }
 
   /* ── CRM: Notas manuales ── */
-  .notes-form textarea { width:100%; padding:10px 12px; border:1.5px solid #dee2e6; border-radius:8px; font-size:13px; resize:vertical; min-height:80px; font-family:inherit; outline:none; transition:border-color .2s; }
-  .notes-form textarea:focus { border-color:#e63946; }
-  .notes-form .btn-save-note { margin-top:10px; padding:9px 20px; background:#1a1a2e; color:#fff; border:none; border-radius:8px; font-size:13px; font-weight:600; cursor:pointer; transition:background .2s; }
-  .notes-form .btn-save-note:hover { background:#16213e; }
+  .notes-form textarea { width:100%; padding:10px 12px; border:1.5px solid #2A2A2A; border-radius:8px; font-size:13px; resize:vertical; min-height:80px; font-family:inherit; outline:none; transition:border-color .2s; background:#111111; color:#FFFFFF; }
+  .notes-form textarea:focus { border-color:#00E5FF; }
+  .notes-form .btn-save-note { margin-top:10px; padding:9px 20px; background:#1A1A1A; color:#00E5FF; border:1px solid #00E5FF; border-radius:8px; font-size:13px; font-weight:600; cursor:pointer; transition:all .2s; }
+  .notes-form .btn-save-note:hover { background:#00E5FF; color:#0A0A0A; }
 
   /* ── CRM: Responsive ── */
   @media (max-width: 620px) {
@@ -474,13 +484,13 @@ def _admin_html(db: Session, message: str = "", error: str = "") -> str:
           <td>{p.bedrooms or "—"}</td>
           <td>{f"{p.size_m2:.0f} m²" if p.size_m2 else "—"}</td>
           <td><form method="post" action="/admin/catalog/property/{p.id}/availability" style="display:inline;margin:0;">
-            <button type="submit" title="{avail_title}" style="background:none;border:none;cursor:pointer;font-size:16px;padding:2px 6px;border-radius:4px;" onmouseover="this.style.background='#f8f9fa'" onmouseout="this.style.background='none'">{avail_icon}</button>
+            <button type="submit" title="{avail_title}" style="background:none;border:none;cursor:pointer;font-size:16px;padding:2px 6px;border-radius:4px;" onmouseover="this.style.background='#222222'" onmouseout="this.style.background='none'">{avail_icon}</button>
           </form></td>
         </tr>"""
     if not prop_rows:
         prop_rows = '<tr class="empty-row"><td colspan="6">Sin propiedades. Subí un catálogo primero.</td></tr>'
 
-    more = (f'<p style="text-align:center;color:#adb5bd;font-size:12px;padding:14px 0 4px;">'
+    more = (f'<p style="text-align:center;color:rgba(255,255,255,.35);font-size:12px;padding:14px 0 4px;">'
             f'Mostrando 20 de {total_props} propiedades</p>') if total_props > 20 else ""
 
     # ── Delete catalog button (only when active catalog exists) ──
@@ -488,7 +498,7 @@ def _admin_html(db: Session, message: str = "", error: str = "") -> str:
     if active:
         delete_catalog_btn = f"""<form method="post" action="/admin/catalog/delete" style="margin-left:auto;"
             onsubmit="return confirm('¿Eliminar el catálogo activo y todas sus propiedades? Esta acción no se puede deshacer.')">
-          <button type="submit" style="padding:8px 16px;background:#fff;color:#c0392b;border:1.5px solid #ffc9c9;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;">
+          <button type="submit" style="padding:8px 16px;background:#1A1A1A;color:#EF4444;border:1.5px solid rgba(239,68,68,.4);border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;">
             🗑 Borrar catálogo
           </button>
         </form>"""
@@ -541,7 +551,7 @@ def _admin_html(db: Session, message: str = "", error: str = "") -> str:
       {delete_catalog_btn}
     </div>
     <div class="card-body">
-      <p style="font-size:13px;color:#868e96;margin-bottom:14px;">
+      <p style="font-size:13px;color:rgba(255,255,255,.45);margin-bottom:14px;">
         Subí el archivo actualizado. El catálogo anterior se reemplaza automáticamente.
       </p>
       <div class="formats">
@@ -660,14 +670,14 @@ def _leads_html(
         fecha  = lead.created_at.strftime("%d/%m/%Y") if lead.created_at else "—"
         rows += f"""<tr class="clickable" onclick="location.href='/admin/leads/{lead.id}'">
           <td><strong>{_esc(lead.name or "—")}</strong></td>
-          <td style="color:#868e96;">+{_esc(lead.phone_number)}</td>
+          <td style="color:rgba(255,255,255,.45);">+{_esc(lead.phone_number)}</td>
           <td>{_esc(intent)}</td>
           <td>{_esc(ptype)}</td>
           <td>{_esc(budget)}</td>
           <td>{score_html}</td>
           <td><span class="{cat_cls}">{cat_lbl}</span></td>
           <td><span class="{st_cls}">{st_lbl}</span></td>
-          <td style="color:#868e96;">{fecha}</td>
+          <td style="color:rgba(255,255,255,.45);">{fecha}</td>
         </tr>"""
     if not rows:
         rows = '<tr class="empty-row"><td colspan="9">No hay leads que coincidan con los filtros.</td></tr>'
@@ -734,16 +744,16 @@ def _leads_html(
       <div class="stat-value">{total}</div>
       <div class="stat-label">Total leads</div>
     </div>
-    <div class="stat-card" style="border-top-color:#e63946;">
-      <div class="stat-value" style="color:#e63946;">{hot}</div>
+    <div class="stat-card" style="border-top-color:#00E5FF;">
+      <div class="stat-value" style="color:#00E5FF;">{hot}</div>
       <div class="stat-label">🔥 HOT</div>
     </div>
-    <div class="stat-card" style="border-top-color:#f59f00;">
-      <div class="stat-value" style="color:#f59f00;">{warm}</div>
+    <div class="stat-card" style="border-top-color:#F59E0B;">
+      <div class="stat-value" style="color:#F59E0B;">{warm}</div>
       <div class="stat-label">🌡️ WARM</div>
     </div>
-    <div class="stat-card" style="border-top-color:#1864ab;">
-      <div class="stat-value" style="color:#1864ab;">{cold}</div>
+    <div class="stat-card" style="border-top-color:#60A5FA;">
+      <div class="stat-value" style="color:#60A5FA;">{cold}</div>
       <div class="stat-label">❄️ COLD</div>
     </div>
   </div>
@@ -935,10 +945,10 @@ def _lead_detail_html(lead: Lead, message: str = "", error: str = "") -> str:
     )
     notes_html = ""
     if lead.notes:
-        notes_html = f'<div style="margin-top:16px;padding:12px 16px;background:#fff9db;border-left:3px solid #fcc419;border-radius:4px;font-size:13px;color:#495057;white-space:pre-wrap;">{_esc(lead.notes)}</div>'
+        notes_html = f'<div style="margin-top:16px;padding:12px 16px;background:rgba(245,158,11,.1);border-left:3px solid #F59E0B;border-radius:4px;font-size:13px;color:rgba(255,255,255,.75);white-space:pre-wrap;">{_esc(lead.notes)}</div>'
 
     notes_form_html = f"""<div style="margin-top:20px;">
-  <p style="font-size:11px;font-weight:700;color:#868e96;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;">Agregar nota</p>
+  <p style="font-size:11px;font-weight:700;color:rgba(255,255,255,.45);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;">Agregar nota</p>
   <form method="post" action="/admin/leads/{lead.id}/notes" class="notes-form">
     <textarea name="note_text" placeholder="Ej: Llamé el lunes, interesado en la propiedad de Rawson..."></textarea>
     <button type="submit" class="btn-save-note">Guardar nota</button>
@@ -959,7 +969,7 @@ def _lead_detail_html(lead: Lead, message: str = "", error: str = "") -> str:
         ts = m.created_at.strftime("%d/%m %H:%M") if m.created_at else ""
         chat_html += f'<div class="chat-msg {_esc(m.role)}">{_esc(m.content)}<div class="chat-time">{ts}</div></div>'
     if not chat_html:
-        chat_html = '<p style="text-align:center;color:#adb5bd;padding:24px;font-size:13px;">Sin mensajes registrados.</p>'
+        chat_html = '<p style="text-align:center;color:rgba(255,255,255,.35);padding:24px;font-size:13px;">Sin mensajes registrados.</p>'
 
     created = lead.created_at.strftime("%d/%m/%Y %H:%M") if lead.created_at else "—"
 
@@ -995,7 +1005,7 @@ def _lead_detail_html(lead: Lead, message: str = "", error: str = "") -> str:
     </form>
     <form method="post" action="/admin/leads/{lead.id}/delete"
           onsubmit="return confirm('¿Eliminar este lead y toda su conversación? Esta acción no se puede deshacer.')">
-      <button type="submit" style="padding:10px 18px;background:#fff;color:#c0392b;border:1.5px solid #ffc9c9;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;">
+      <button type="submit" style="padding:10px 18px;background:#1A1A1A;color:#EF4444;border:1.5px solid rgba(239,68,68,.4);border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;">
         🗑 Eliminar
       </button>
     </form>
@@ -1005,7 +1015,7 @@ def _lead_detail_html(lead: Lead, message: str = "", error: str = "") -> str:
   <div class="card">
     <div class="card-header">
       <span class="icon">👤</span>
-      <h2>{_esc(lead.name or "Sin nombre")} &nbsp;<span style="font-weight:400;color:#868e96;font-size:13px;">+{_esc(lead.phone_number)}</span></h2>
+      <h2>{_esc(lead.name or "Sin nombre")} &nbsp;<span style="font-weight:400;color:rgba(255,255,255,.45);font-size:13px;">+{_esc(lead.phone_number)}</span></h2>
     </div>
     <div class="card-body">
       <div class="lead-detail-grid">
@@ -1020,7 +1030,7 @@ def _lead_detail_html(lead: Lead, message: str = "", error: str = "") -> str:
         {score_html}
         {cat_html}
         {st_html}
-        <span style="font-size:12px;color:#adb5bd;margin-left:auto;">Creado {created}</span>
+        <span style="font-size:12px;color:rgba(255,255,255,.35);margin-left:auto;">Creado {created}</span>
       </div>
       {notes_html}
       {notes_form_html}
@@ -1093,7 +1103,7 @@ def _lead_edit_html(lead: Lead, error: str = "") -> str:
 
   <div class="action-bar">
     <a href="/admin/leads/{lead.id}" class="btn-back">← Volver al lead</a>
-    <h2 style="font-size:16px;font-weight:700;color:#1a1a2e;">Editar datos de {_esc(lead.name or lead.phone_number)}</h2>
+    <h2 style="font-size:16px;font-weight:700;color:#FFFFFF;">Editar datos de {_esc(lead.name or lead.phone_number)}</h2>
   </div>
 
   <div class="card">
