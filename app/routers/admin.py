@@ -46,7 +46,7 @@ def _session_token() -> str:
     """Derive a non-forgeable session token from the admin password."""
     return hmac.new(
         settings.admin_password.encode(),
-        b"filtro-de-oro-admin-v1",
+        b"auris-admin-v1",
         hashlib.sha256,
     ).hexdigest()
 
@@ -101,41 +101,112 @@ def _qs(**params) -> str:
 # ── Shared CSS ────────────────────────────────────────────────────────────────
 
 _STYLE = """
+<script>
+  (function(){
+    try {
+      var t = localStorage.getItem('auris-theme') || 'dark';
+      document.documentElement.setAttribute('data-theme', t);
+    } catch(e) {}
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-  /* ── SSI Identity Palette ──
-     #0A0A0A Negro Obsidiana  — fondo principal
-     #1A1A1A Gris Carbón      — cards, inputs
-     #00E5FF Cian Eléctrico   — acento, botones, HOT
-     #FFFFFF Blanco Puro      — textos
-  */
+  /* ── Auris Identity · Dark (default) ── */
+  :root {
+    --bg-main:    #08090E;
+    --bg-header:  #0D0F18;
+    --bg-card:    #111320;
+    --bg-hover:   #161826;
+    --bg-input:   #0D0F18;
+    --border:     #1C1F2E;
+    --border-h:   #252840;
+    --txt-1:      #EDE9E0;
+    --txt-2:      #8A87A0;
+    --txt-3:      #454260;
+    --gold:       #C9A227;
+    --gold-l:     #E8C547;
+    --gold-dim:   rgba(201,162,39,.12);
+    --teal:       #00C9B1;
+    --teal-dim:   rgba(0,201,177,.10);
+    --hot:        #C9A227;
+    --warm:       #00C9B1;
+    --cold:       #6B68A8;
+    --ok:         #3ED68A;
+    --danger:     #E05252;
+    --shadow:     0 2px 16px rgba(0,0,0,.6);
+    --shadow-card:0 2px 10px rgba(0,0,0,.4);
+  }
+
+  /* ── Auris · Light ── */
+  [data-theme="light"] {
+    --bg-main:    #F4F2ED;
+    --bg-header:  #FFFFFF;
+    --bg-card:    #FFFFFF;
+    --bg-hover:   #EAE7DF;
+    --bg-input:   #F4F2ED;
+    --border:     #DDD9CF;
+    --border-h:   #C9A227;
+    --txt-1:      #0D0F18;
+    --txt-2:      #454260;
+    --txt-3:      #8A87A0;
+    --gold:       #7A4D00;
+    --gold-l:     #C9A227;
+    --gold-dim:   rgba(122,77,0,.10);
+    --teal:       #007A6E;
+    --teal-dim:   rgba(0,122,110,.10);
+    --hot:        #7A4D00;
+    --warm:       #007A6E;
+    --cold:       #4B488A;
+    --ok:         #1E8A52;
+    --danger:     #C83B3B;
+    --shadow:     0 2px 16px rgba(0,0,0,.08);
+    --shadow-card:0 2px 10px rgba(0,0,0,.05);
+  }
+
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: 'Segoe UI', system-ui, Arial, sans-serif; background: #0A0A0A; color: #FFFFFF; }
+  body { font-family: 'IBM Plex Sans', system-ui, 'Segoe UI', Arial, sans-serif; background: var(--bg-main); color: var(--txt-1); transition: background .25s, color .25s; }
+  .mono { font-family: 'IBM Plex Mono', ui-monospace, monospace; }
 
   /* ── Header ── */
   .header {
-    background: #0A0A0A;
-    border-bottom: 1px solid #2A2A2A;
+    background: var(--bg-header);
+    border-bottom: 1px solid var(--border);
     padding: 0 32px; height: 64px;
     display: flex; align-items: center; justify-content: space-between;
-    box-shadow: 0 2px 16px rgba(0,0,0,.6);
+    box-shadow: var(--shadow);
     position: sticky; top: 0; z-index: 100;
+    transition: background .25s, border-color .25s;
   }
-  .header-brand { display: flex; align-items: center; gap: 12px; color: #fff; font-size: 18px; font-weight: 700; }
-  .header-brand .emoji { font-size: 22px; }
+  .header-brand { display: flex; align-items: center; gap: 10px; color: var(--txt-1); text-decoration: none; }
+  .logo-mark { color: var(--gold); display: inline-flex; flex-shrink: 0; transition: color .25s; }
+  .brand-name { font-size: 18px; font-weight: 700; color: var(--gold); letter-spacing: 2px; font-family: 'IBM Plex Sans', sans-serif; transition: color .25s; }
   .header-badge {
-    background: #00E5FF; color: #0A0A0A;
-    font-size: 10px; font-weight: 700;
-    padding: 2px 9px; border-radius: 20px;
+    background: var(--gold-dim); color: var(--gold);
+    font-size: 10px; font-weight: 600;
+    padding: 3px 10px; border-radius: 20px;
     text-transform: uppercase; letter-spacing: 1px;
+    font-family: 'IBM Plex Mono', monospace;
+    margin-left: 4px;
   }
+  .header-actions { display: flex; align-items: center; gap: 10px; }
+  .btn-theme {
+    background: var(--bg-card); color: var(--txt-2);
+    border: 1px solid var(--border);
+    padding: 7px 12px; border-radius: 7px;
+    cursor: pointer; font-size: 15px; line-height: 1;
+    transition: all .2s;
+  }
+  .btn-theme:hover { border-color: var(--border-h); color: var(--txt-1); }
   .btn-logout {
-    background: rgba(0,229,255,.1); color: #00E5FF;
-    border: 1px solid rgba(0,229,255,.3);
+    background: transparent; color: var(--txt-2);
+    border: 1px solid var(--border);
     padding: 8px 18px; border-radius: 7px;
     cursor: pointer; font-size: 13px; font-weight: 500;
-    text-decoration: none; transition: background .2s;
+    text-decoration: none; transition: all .2s;
   }
-  .btn-logout:hover { background: rgba(0,229,255,.2); }
+  .btn-logout:hover { border-color: var(--border-h); color: var(--txt-1); }
 
   /* ── Layout ── */
   .main { max-width: 920px; margin: 0 auto; padding: 32px 20px; }
@@ -143,60 +214,67 @@ _STYLE = """
   /* ── Stats ── */
   .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 28px; }
   .stat-card {
-    background: #1A1A1A; border-radius: 14px;
-    padding: 22px 24px; box-shadow: 0 2px 10px rgba(0,0,0,.4);
-    text-align: center; border-top: 3px solid transparent;
-    border: 1px solid #2A2A2A; border-top-width: 3px;
+    background: var(--bg-card); border-radius: 14px;
+    padding: 22px 24px; box-shadow: var(--shadow-card);
+    text-align: center;
+    border: 1px solid var(--border); border-top: 3px solid transparent;
+    transition: background .25s, border-color .25s;
   }
-  .stat-card.accent { border-top-color: #00E5FF; }
-  .stat-card.success { border-top-color: #22C55E; }
-  .stat-card .stat-value { font-size: 34px; font-weight: 700; color: #FFFFFF; line-height: 1; }
-  .stat-card.accent .stat-value { color: #00E5FF; }
-  .stat-card.success .stat-value { color: #22C55E; font-size: 26px; }
-  .stat-card .stat-label { font-size: 11px; color: rgba(255,255,255,.45); text-transform: uppercase; letter-spacing: 1px; margin-top: 6px; }
+  .stat-card.accent  { border-top-color: var(--gold); }
+  .stat-card.success { border-top-color: var(--ok); }
+  .stat-card.cat-hot  { border-top-color: var(--hot); }
+  .stat-card.cat-warm { border-top-color: var(--warm); }
+  .stat-card.cat-cold { border-top-color: var(--cold); }
+  .stat-card .stat-value { font-size: 34px; font-weight: 700; color: var(--txt-1); line-height: 1; font-family: 'IBM Plex Mono', monospace; }
+  .stat-card.accent  .stat-value { color: var(--gold); }
+  .stat-card.success .stat-value { color: var(--ok); font-size: 26px; }
+  .stat-card.cat-hot  .stat-value { color: var(--hot); }
+  .stat-card.cat-warm .stat-value { color: var(--warm); }
+  .stat-card.cat-cold .stat-value { color: var(--cold); }
+  .stat-card .stat-label { font-size: 11px; color: var(--txt-2); text-transform: uppercase; letter-spacing: 1px; margin-top: 6px; font-family: 'IBM Plex Mono', monospace; }
 
   /* ── Cards ── */
-  .card { background: #1A1A1A; border-radius: 14px; box-shadow: 0 2px 10px rgba(0,0,0,.4); margin-bottom: 24px; overflow: hidden; border: 1px solid #2A2A2A; }
+  .card { background: var(--bg-card); border-radius: 14px; box-shadow: var(--shadow-card); margin-bottom: 24px; overflow: hidden; border: 1px solid var(--border); transition: background .25s, border-color .25s; }
   .card-header {
-    padding: 18px 24px; border-bottom: 1px solid #2A2A2A;
+    padding: 18px 24px; border-bottom: 1px solid var(--border);
     display: flex; align-items: center; gap: 10px;
   }
-  .card-header h2 { font-size: 15px; font-weight: 700; color: #FFFFFF; }
+  .card-header h2 { font-size: 15px; font-weight: 700; color: var(--txt-1); }
   .card-header .icon { font-size: 18px; }
   .card-body { padding: 24px; }
 
   /* ── Upload zone ── */
   .upload-zone {
-    border: 2px dashed #2A2A2A; border-radius: 12px;
+    border: 2px dashed var(--border); border-radius: 12px;
     padding: 42px 20px; text-align: center; cursor: pointer;
-    transition: all .2s; background: #111111; position: relative;
+    transition: all .2s; background: var(--bg-input); position: relative;
   }
   .upload-zone:hover, .upload-zone.drag-over {
-    border-color: #00E5FF; background: rgba(0,229,255,.06);
+    border-color: var(--teal); background: var(--teal-dim);
   }
   .upload-zone input[type=file] {
     position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%;
   }
   .upload-zone .up-icon { font-size: 44px; margin-bottom: 12px; }
-  .upload-zone .up-title { font-size: 16px; font-weight: 600; color: rgba(255,255,255,.75); margin-bottom: 5px; }
-  .upload-zone .up-sub { font-size: 13px; color: rgba(255,255,255,.35); }
-  .upload-zone .file-chosen { font-size: 14px; font-weight: 600; color: #00E5FF; margin-top: 10px; display: none; }
+  .upload-zone .up-title { font-size: 16px; font-weight: 600; color: var(--txt-1); margin-bottom: 5px; }
+  .upload-zone .up-sub { font-size: 13px; color: var(--txt-2); }
+  .upload-zone .file-chosen { font-size: 14px; font-weight: 600; color: var(--teal); margin-top: 10px; display: none; font-family: 'IBM Plex Mono', monospace; }
 
   /* ── Formats ── */
   .formats { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
-  .fmt { background: #222222; color: rgba(255,255,255,.7); font-size: 12px; font-weight: 600; padding: 4px 13px; border-radius: 20px; border: 1px solid #2A2A2A; }
+  .fmt { background: var(--bg-hover); color: var(--txt-2); font-size: 12px; font-weight: 600; padding: 4px 13px; border-radius: 20px; border: 1px solid var(--border); font-family: 'IBM Plex Mono', monospace; }
 
   /* ── Buttons ── */
   .btn-upload {
     display: block; width: 100%; margin-top: 18px;
     padding: 14px; border-radius: 9px; border: none;
-    background: #00E5FF; color: #0A0A0A;
+    background: var(--teal); color: #08090E;
     font-size: 15px; font-weight: 700; cursor: pointer;
-    transition: background .2s, transform .1s;
+    transition: filter .2s, transform .1s;
   }
-  .btn-upload:hover { background: #00B8D4; }
+  .btn-upload:hover { filter: brightness(1.1); }
   .btn-upload:active { transform: scale(.98); }
-  .btn-upload:disabled { background: #2A2A2A; color: rgba(255,255,255,.3); cursor: not-allowed; }
+  .btn-upload:disabled { background: var(--border); color: var(--txt-3); cursor: not-allowed; filter: none; }
 
   /* ── Alerts ── */
   .alert {
@@ -204,58 +282,61 @@ _STYLE = """
     font-size: 14px; font-weight: 500;
     display: flex; align-items: center; gap: 10px;
   }
-  .alert-success { background: rgba(34,197,94,.12); color: #22C55E; border: 1px solid rgba(34,197,94,.3); }
-  .alert-error   { background: rgba(239,68,68,.12); color: #EF4444; border: 1px solid rgba(239,68,68,.3); }
+  .alert-success { background: rgba(62,214,138,.12); color: var(--ok); border: 1px solid rgba(62,214,138,.3); }
+  .alert-error   { background: rgba(224,82,82,.12); color: var(--danger); border: 1px solid rgba(224,82,82,.3); }
 
   /* ── Table ── */
   .tbl-wrap { overflow-x: auto; }
   table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
   th {
     text-align: left; padding: 10px 16px;
-    font-size: 11px; font-weight: 700; color: rgba(255,255,255,.45);
+    font-size: 11px; font-weight: 600; color: var(--txt-2);
     text-transform: uppercase; letter-spacing: 1px;
-    border-bottom: 2px solid #2A2A2A; white-space: nowrap;
+    border-bottom: 2px solid var(--border); white-space: nowrap;
+    font-family: 'IBM Plex Mono', monospace;
   }
-  td { padding: 12px 16px; border-bottom: 1px solid #222222; color: rgba(255,255,255,.75); vertical-align: middle; }
+  td { padding: 12px 16px; border-bottom: 1px solid var(--border); color: var(--txt-1); vertical-align: middle; }
   tr:last-child td { border-bottom: none; }
-  tbody tr:hover td { background: #111111; }
-  .empty-row td { text-align: center; color: rgba(255,255,255,.3); padding: 32px; font-size: 13px; }
+  tbody tr:hover td { background: var(--bg-hover); }
+  .empty-row td { text-align: center; color: var(--txt-2); padding: 32px; font-size: 13px; }
+  .txt-mute { color: var(--txt-2); font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; }
 
   /* ── Badges ── */
-  .badge { display: inline-block; padding: 3px 11px; border-radius: 20px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; }
-  .badge-active   { background: rgba(34,197,94,.15); color: #22C55E; }
-  .badge-inactive { background: #222222; color: rgba(255,255,255,.45); }
+  .badge { display: inline-block; padding: 3px 11px; border-radius: 20px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .5px; font-family: 'IBM Plex Mono', monospace; }
+  .badge-active   { background: rgba(62,214,138,.15); color: var(--ok); }
+  .badge-inactive { background: var(--bg-hover); color: var(--txt-2); }
 
   /* ── Login ── */
   .login-wrap {
     min-height: 100vh; display: flex; align-items: center; justify-content: center;
-    background: #0A0A0A;
+    background: var(--bg-main);
   }
   .login-card {
-    background: #1A1A1A; border-radius: 18px;
-    padding: 52px 44px; width: 100%; max-width: 400px;
-    box-shadow: 0 24px 64px rgba(0,0,0,.6);
-    border: 1px solid #2A2A2A;
+    background: var(--bg-card); border-radius: 18px;
+    padding: 52px 44px; width: 100%; max-width: 420px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
   }
   .login-logo { text-align: center; margin-bottom: 36px; }
-  .login-logo .lg-icon { font-size: 52px; }
-  .login-logo h1 { font-size: 22px; font-weight: 700; color: #FFFFFF; margin-top: 12px; }
-  .login-logo p  { font-size: 13px; color: rgba(255,255,255,.45); margin-top: 4px; }
+  .login-logo .logo-mark { display: inline-flex; }
+  .login-logo h1 { font-size: 28px; font-weight: 700; color: var(--gold); margin-top: 14px; letter-spacing: 3px; font-family: 'IBM Plex Sans', sans-serif; }
+  .login-logo p  { font-size: 13px; color: var(--txt-2); margin-top: 6px; font-family: 'IBM Plex Mono', monospace; letter-spacing: 1px; }
   .form-group { margin-bottom: 22px; }
-  .form-group label { display: block; font-size: 13px; font-weight: 600; color: rgba(255,255,255,.7); margin-bottom: 8px; }
+  .form-group label { display: block; font-size: 13px; font-weight: 600; color: var(--txt-2); margin-bottom: 8px; }
   .form-group input[type=password] {
-    width: 100%; padding: 13px 16px; border: 1.5px solid #2A2A2A;
+    width: 100%; padding: 13px 16px; border: 1.5px solid var(--border);
     border-radius: 9px; font-size: 15px; outline: none; transition: border-color .2s;
-    background: #111111; color: #FFFFFF;
+    background: var(--bg-input); color: var(--txt-1);
+    font-family: inherit;
   }
-  .form-group input[type=password]:focus { border-color: #00E5FF; box-shadow: 0 0 0 3px rgba(0,229,255,.12); }
+  .form-group input[type=password]:focus { border-color: var(--teal); box-shadow: 0 0 0 3px var(--teal-dim); }
   .btn-login {
     display: block; width: 100%; padding: 14px;
-    background: #00E5FF; color: #0A0A0A; border: none; border-radius: 9px;
-    font-size: 16px; font-weight: 700; cursor: pointer; transition: background .2s;
+    background: var(--teal); color: #08090E; border: none; border-radius: 9px;
+    font-size: 16px; font-weight: 700; cursor: pointer; transition: filter .2s;
   }
-  .btn-login:hover { background: #00B8D4; }
-  .login-footer { text-align: center; margin-top: 20px; font-size: 12px; color: rgba(255,255,255,.3); }
+  .btn-login:hover { filter: brightness(1.1); }
+  .login-footer { text-align: center; margin-top: 20px; font-size: 12px; color: var(--txt-2); font-family: 'IBM Plex Mono', monospace; }
 
   /* ── Responsive ── */
   @media (max-width: 620px) {
@@ -264,51 +345,52 @@ _STYLE = """
     .header { padding: 0 16px; }
     .main { padding: 20px 12px; }
     .login-card { padding: 36px 24px; }
+    .header-badge { display: none; }
   }
 
   /* ── CRM: Tabs de navegación ── */
-  .nav-tabs { display:flex; gap:4px; border-bottom:2px solid #2A2A2A; margin-bottom:28px; }
-  .nav-tab { padding:10px 20px; border-radius:8px 8px 0 0; font-size:13px; font-weight:600; color:rgba(255,255,255,.45); text-decoration:none; border:1px solid transparent; border-bottom:none; transition:all .15s; }
-  .nav-tab:hover { color:#FFFFFF; background:#1A1A1A; }
-  .nav-tab.active { color:#00E5FF; background:#1A1A1A; border-color:#2A2A2A; border-bottom-color:#1A1A1A; margin-bottom:-2px; }
+  .nav-tabs { display:flex; gap:4px; border-bottom:2px solid var(--border); margin-bottom:28px; }
+  .nav-tab { padding:10px 20px; border-radius:8px 8px 0 0; font-size:13px; font-weight:600; color:var(--txt-2); text-decoration:none; border:1px solid transparent; border-bottom:none; transition:all .15s; }
+  .nav-tab:hover { color:var(--txt-1); background:var(--bg-card); }
+  .nav-tab.active { color:var(--gold); background:var(--bg-card); border-color:var(--border); border-bottom-color:var(--bg-card); margin-bottom:-2px; }
 
   /* ── CRM: Filtros ── */
   .filters-bar { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:20px; }
-  .filter-select, .filter-input { padding:8px 12px; border:1.5px solid #2A2A2A; border-radius:8px; font-size:13px; background:#1A1A1A; color:#FFFFFF; outline:none; transition:border-color .2s; }
-  .filter-select:focus, .filter-input:focus { border-color:#00E5FF; }
+  .filter-select, .filter-input { padding:8px 12px; border:1.5px solid var(--border); border-radius:8px; font-size:13px; background:var(--bg-card); color:var(--txt-1); outline:none; transition:border-color .2s; font-family:inherit; }
+  .filter-select:focus, .filter-input:focus { border-color:var(--teal); }
   .filter-input { min-width:180px; }
-  .btn-filter { padding:8px 18px; background:#00E5FF; color:#0A0A0A; border:none; border-radius:8px; font-size:13px; font-weight:700; cursor:pointer; text-decoration:none; transition:background .2s; }
-  .btn-filter:hover { background:#00B8D4; }
-  .btn-export { padding:8px 18px; background:#00E5FF; color:#0A0A0A; border:none; border-radius:8px; font-size:13px; font-weight:700; text-decoration:none; margin-left:auto; transition:background .2s; }
-  .btn-export:hover { background:#00B8D4; }
+  .btn-filter { padding:8px 18px; background:var(--teal); color:#08090E; border:none; border-radius:8px; font-size:13px; font-weight:700; cursor:pointer; text-decoration:none; transition:filter .2s; }
+  .btn-filter:hover { filter:brightness(1.1); }
+  .btn-export { padding:8px 18px; background:var(--gold); color:#08090E; border:none; border-radius:8px; font-size:13px; font-weight:700; text-decoration:none; margin-left:auto; transition:filter .2s; }
+  .btn-export:hover { filter:brightness(1.1); }
 
   /* ── CRM: Tabla clickeable ── */
   tbody tr.clickable { cursor:pointer; }
-  tbody tr.clickable:hover td { background:rgba(0,229,255,.05); }
+  tbody tr.clickable:hover td { background:var(--bg-hover); }
 
   /* ── CRM: Score pill ── */
-  .score-pill { display:inline-block; width:28px; height:28px; border-radius:50%; font-size:12px; font-weight:700; text-align:center; line-height:28px; }
-  .score-high { background:rgba(0,229,255,.2); color:#00E5FF; }
-  .score-mid  { background:rgba(245,158,11,.2); color:#F59E0B; }
-  .score-low  { background:rgba(239,68,68,.2); color:#EF4444; }
+  .score-pill { display:inline-block; width:28px; height:28px; border-radius:50%; font-size:12px; font-weight:700; text-align:center; line-height:28px; font-family:'IBM Plex Mono', monospace; }
+  .score-high { background:rgba(201,162,39,.2); color:var(--hot); }
+  .score-mid  { background:rgba(0,201,177,.2); color:var(--warm); }
+  .score-low  { background:rgba(224,82,82,.2); color:var(--danger); }
 
   /* ── CRM: Badges semánticos ── */
-  .badge-hot  { background:rgba(0,229,255,.15); color:#00E5FF; }
-  .badge-warm { background:rgba(245,158,11,.15); color:#F59E0B; }
-  .badge-cold { background:rgba(96,165,250,.15); color:#60A5FA; }
-  .badge-qualifying { background:#222222; color:rgba(255,255,255,.6); }
-  .badge-qualified  { background:rgba(34,197,94,.15); color:#22C55E; }
-  .badge-notified   { background:rgba(0,229,255,.15); color:#00E5FF; }
-  .badge-contacted  { background:rgba(167,139,250,.15); color:#A78BFA; }
-  .badge-won  { background:rgba(34,197,94,.15); color:#22C55E; }
-  .badge-lost { background:rgba(239,68,68,.15); color:#EF4444; }
+  .badge-hot  { background:rgba(201,162,39,.15); color:var(--hot); }
+  .badge-warm { background:rgba(0,201,177,.15); color:var(--warm); }
+  .badge-cold { background:rgba(107,104,168,.15); color:var(--cold); }
+  .badge-qualifying { background:var(--bg-hover); color:var(--txt-2); }
+  .badge-qualified  { background:rgba(62,214,138,.15); color:var(--ok); }
+  .badge-notified   { background:rgba(0,201,177,.15); color:var(--teal); }
+  .badge-contacted  { background:rgba(107,104,168,.15); color:var(--cold); }
+  .badge-won  { background:rgba(62,214,138,.15); color:var(--ok); }
+  .badge-lost { background:rgba(224,82,82,.15); color:var(--danger); }
 
   /* ── CRM: Paginación ── */
   .pagination { display:flex; justify-content:center; align-items:center; gap:12px; padding:20px 0 8px; }
-  .page-btn { padding:7px 18px; border:1.5px solid #2A2A2A; border-radius:8px; font-size:13px; font-weight:600; color:rgba(255,255,255,.7); text-decoration:none; background:#1A1A1A; transition:all .15s; }
-  .page-btn:hover { border-color:#00E5FF; color:#00E5FF; }
-  .page-btn.disabled { color:rgba(255,255,255,.2); pointer-events:none; border-color:#222222; }
-  .page-info { font-size:13px; color:rgba(255,255,255,.45); }
+  .page-btn { padding:7px 18px; border:1.5px solid var(--border); border-radius:8px; font-size:13px; font-weight:600; color:var(--txt-2); text-decoration:none; background:var(--bg-card); transition:all .15s; }
+  .page-btn:hover { border-color:var(--teal); color:var(--teal); }
+  .page-btn.disabled { color:var(--txt-3); pointer-events:none; }
+  .page-info { font-size:13px; color:var(--txt-2); font-family:'IBM Plex Mono', monospace; }
 
   /* ── CRM: Stats 4 columnas ── */
   .stats-4 { grid-template-columns:repeat(4, 1fr); }
@@ -316,42 +398,49 @@ _STYLE = """
   /* ── CRM: Detalle de lead ── */
   .lead-detail-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:16px; }
   .detail-row { display:flex; flex-direction:column; gap:3px; }
-  .detail-label { font-size:10px; font-weight:700; color:rgba(255,255,255,.35); text-transform:uppercase; letter-spacing:1px; }
-  .detail-value { font-size:14px; color:#FFFFFF; font-weight:500; }
+  .detail-label { font-size:10px; font-weight:600; color:var(--txt-2); text-transform:uppercase; letter-spacing:1px; font-family:'IBM Plex Mono', monospace; }
+  .detail-value { font-size:14px; color:var(--txt-1); font-weight:500; }
 
   /* ── CRM: Chat ── */
   .chat-wrap { display:flex; flex-direction:column; gap:12px; padding:4px 0; }
   .chat-msg { max-width:78%; padding:10px 14px; border-radius:12px; font-size:13.5px; line-height:1.5; white-space:pre-wrap; word-break:break-word; }
-  .chat-msg.user      { align-self:flex-end;   background:#00E5FF; color:#0A0A0A; border-bottom-right-radius:3px; }
-  .chat-msg.assistant { align-self:flex-start; background:#222222; color:#FFFFFF; border-bottom-left-radius:3px; }
-  .chat-time { font-size:10px; opacity:.65; margin-top:4px; }
+  .chat-msg.user      { align-self:flex-end;   background:var(--gold); color:#08090E; border-bottom-right-radius:3px; }
+  .chat-msg.assistant { align-self:flex-start; background:var(--bg-hover); color:var(--txt-1); border-bottom-left-radius:3px; }
+  .chat-time { font-size:10px; opacity:.65; margin-top:4px; font-family:'IBM Plex Mono', monospace; }
   .chat-msg.user .chat-time { text-align:right; }
 
   /* ── CRM: Barra de acciones ── */
   .action-bar { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:20px; }
-  .btn-whatsapp { padding:10px 20px; background:#25d366; color:#fff; border:none; border-radius:8px; font-size:14px; font-weight:700; text-decoration:none; transition:background .2s; }
-  .btn-whatsapp:hover { background:#1aab55; }
-  .btn-back { padding:10px 18px; background:#1A1A1A; color:rgba(255,255,255,.7); border:1px solid #2A2A2A; border-radius:8px; font-size:14px; font-weight:600; text-decoration:none; transition:all .2s; }
-  .btn-back:hover { background:#222222; color:#FFFFFF; }
+  .btn-whatsapp { padding:10px 20px; background:#25d366; color:#fff; border:none; border-radius:8px; font-size:14px; font-weight:700; text-decoration:none; transition:filter .2s; }
+  .btn-whatsapp:hover { filter:brightness(1.1); }
+  .btn-back { padding:10px 18px; background:var(--bg-card); color:var(--txt-2); border:1px solid var(--border); border-radius:8px; font-size:14px; font-weight:600; text-decoration:none; transition:all .2s; }
+  .btn-back:hover { background:var(--bg-hover); color:var(--txt-1); }
   .status-form { display:flex; gap:8px; align-items:center; margin-left:auto; }
-  .btn-update { padding:10px 18px; background:#00E5FF; color:#0A0A0A; border:none; border-radius:8px; font-size:13px; font-weight:700; cursor:pointer; transition:background .2s; }
-  .btn-update:hover { background:#00B8D4; }
+  .btn-update { padding:10px 18px; background:var(--teal); color:#08090E; border:none; border-radius:8px; font-size:13px; font-weight:700; cursor:pointer; transition:filter .2s; }
+  .btn-update:hover { filter:brightness(1.1); }
+  .btn-danger-outline { padding:10px 18px; background:var(--bg-card); color:var(--danger); border:1.5px solid rgba(224,82,82,.4); border-radius:8px; font-size:13px; font-weight:600; cursor:pointer; transition:all .2s; }
+  .btn-danger-outline:hover { background:rgba(224,82,82,.08); border-color:var(--danger); }
+  .btn-avail { background:none; border:none; cursor:pointer; font-size:16px; padding:2px 6px; border-radius:4px; transition:background .2s; }
+  .btn-avail:hover { background:var(--bg-hover); }
 
   /* ── CRM: Formulario de edición ── */
   .edit-form .form-row { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px; }
   .edit-form .form-field { display:flex; flex-direction:column; gap:6px; }
-  .edit-form label { font-size:12px; font-weight:600; color:rgba(255,255,255,.6); }
-  .edit-form input[type=text], .edit-form input[type=number], .edit-form select { padding:10px 12px; border:1.5px solid #2A2A2A; border-radius:8px; font-size:14px; outline:none; transition:border-color .2s; background:#111111; color:#FFFFFF; width:100%; }
-  .edit-form input:focus, .edit-form select:focus { border-color:#00E5FF; }
-  .btn-save { padding:12px 28px; background:#00E5FF; color:#0A0A0A; border:none; border-radius:8px; font-size:15px; font-weight:700; cursor:pointer; transition:background .2s; }
-  .btn-save:hover { background:#00B8D4; }
+  .edit-form label { font-size:12px; font-weight:600; color:var(--txt-2); }
+  .edit-form input[type=text], .edit-form input[type=number], .edit-form select { padding:10px 12px; border:1.5px solid var(--border); border-radius:8px; font-size:14px; outline:none; transition:border-color .2s; background:var(--bg-input); color:var(--txt-1); width:100%; font-family:inherit; }
+  .edit-form input:focus, .edit-form select:focus { border-color:var(--teal); }
+  .btn-save { padding:12px 28px; background:var(--teal); color:#08090E; border:none; border-radius:8px; font-size:15px; font-weight:700; cursor:pointer; transition:filter .2s; }
+  .btn-save:hover { filter:brightness(1.1); }
   @media (max-width:620px) { .edit-form .form-row { grid-template-columns:1fr; } }
 
   /* ── CRM: Notas manuales ── */
-  .notes-form textarea { width:100%; padding:10px 12px; border:1.5px solid #2A2A2A; border-radius:8px; font-size:13px; resize:vertical; min-height:80px; font-family:inherit; outline:none; transition:border-color .2s; background:#111111; color:#FFFFFF; }
-  .notes-form textarea:focus { border-color:#00E5FF; }
-  .notes-form .btn-save-note { margin-top:10px; padding:9px 20px; background:#1A1A1A; color:#00E5FF; border:1px solid #00E5FF; border-radius:8px; font-size:13px; font-weight:600; cursor:pointer; transition:all .2s; }
-  .notes-form .btn-save-note:hover { background:#00E5FF; color:#0A0A0A; }
+  .notes-form textarea { width:100%; padding:10px 12px; border:1.5px solid var(--border); border-radius:8px; font-size:13px; resize:vertical; min-height:80px; font-family:inherit; outline:none; transition:border-color .2s; background:var(--bg-input); color:var(--txt-1); }
+  .notes-form textarea:focus { border-color:var(--teal); }
+  .notes-form .btn-save-note { margin-top:10px; padding:9px 20px; background:var(--bg-card); color:var(--teal); border:1px solid var(--teal); border-radius:8px; font-size:13px; font-weight:600; cursor:pointer; transition:all .2s; }
+  .notes-form .btn-save-note:hover { background:var(--teal); color:#08090E; }
+
+  /* ── Caja de notas de lead (detalle) ── */
+  .notes-box { background:rgba(201,162,39,.1); border-left:3px solid var(--gold); padding:12px 14px; border-radius:6px; color:var(--txt-1); font-size:13px; line-height:1.5; white-space:pre-wrap; }
 
   /* ── CRM: Responsive ── */
   @media (max-width: 620px) {
@@ -369,10 +458,30 @@ _STYLE = """
 _JS = """
 <script>
   document.addEventListener('DOMContentLoaded', () => {
+    // ── Theme toggle (funciona en todas las páginas) ──
+    const tbtn = document.getElementById('btn-theme');
+    if (tbtn) {
+      const sync = () => {
+        const t = document.documentElement.getAttribute('data-theme') || 'dark';
+        tbtn.textContent = t === 'dark' ? '☀️' : '🌙';
+        tbtn.title = t === 'dark' ? 'Modo claro' : 'Modo oscuro';
+      };
+      sync();
+      tbtn.addEventListener('click', () => {
+        const cur = document.documentElement.getAttribute('data-theme') || 'dark';
+        const next = cur === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        try { localStorage.setItem('auris-theme', next); } catch(e) {}
+        sync();
+      });
+    }
+
+    // ── Upload zone (solo en /admin) ──
     const zone  = document.getElementById('upload-zone');
     const input = document.getElementById('file-input');
     const label = document.getElementById('file-chosen');
     const btn   = document.getElementById('submit-btn');
+    if (!zone || !input || !label || !btn) return;
 
     function setFile(file) {
       if (!file) return;
@@ -388,7 +497,6 @@ _JS = """
     zone.addEventListener('drop', e => {
       e.preventDefault(); zone.classList.remove('drag-over');
       if (e.dataTransfer.files.length) {
-        // Create a DataTransfer to assign files to the input
         const dt = new DataTransfer();
         dt.items.add(e.dataTransfer.files[0]);
         input.files = dt.files;
@@ -398,6 +506,27 @@ _JS = """
   });
 </script>
 """
+
+_LOGO_SVG = (
+    '<svg class="logo-mark" width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true">'
+    '<path d="M3 3.5h16l-6 7.5v7l-4-1.5V11L3 3.5z" '
+    'stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" fill="none"/>'
+    '</svg>'
+)
+
+
+def _header_html(agency_name: str) -> str:
+    return f"""<header class="header">
+  <a href="/admin" class="header-brand" style="text-decoration:none;">
+    {_LOGO_SVG}
+    <span class="brand-name">AURIS</span>
+    <span class="header-badge">{html_module.escape(agency_name)}</span>
+  </a>
+  <div class="header-actions">
+    <button id="btn-theme" class="btn-theme" type="button" aria-label="Cambiar tema">☀️</button>
+    <a href="/admin/logout" class="btn-logout">Cerrar sesión</a>
+  </div>
+</header>"""
 
 
 # ── HTML builders ─────────────────────────────────────────────────────────────
@@ -409,15 +538,18 @@ def _login_html(error: bool = False) -> str:
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Acceso — El Filtro de Oro</title>
+  <title>Acceso — Auris</title>
   {_STYLE}
 </head>
 <body>
 <div class="login-wrap">
   <div class="login-card">
     <div class="login-logo">
-      <div class="lg-icon">🏠</div>
-      <h1>El Filtro de Oro</h1>
+      <svg class="logo-mark" width="54" height="54" viewBox="0 0 22 22" fill="none" aria-hidden="true">
+        <path d="M3 3.5h16l-6 7.5v7l-4-1.5V11L3 3.5z"
+              stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" fill="none"/>
+      </svg>
+      <h1 class="brand-name" style="font-size:28px;letter-spacing:3px;margin-top:10px;">AURIS</h1>
       <p>Panel de administración</p>
     </div>
     {alert}
@@ -431,6 +563,7 @@ def _login_html(error: bool = False) -> str:
     <p class="login-footer">{_esc(settings.agency_name)}</p>
   </div>
 </div>
+{_JS}
 </body>
 </html>"""
 
@@ -484,13 +617,13 @@ def _admin_html(db: Session, message: str = "", error: str = "") -> str:
           <td>{p.bedrooms or "—"}</td>
           <td>{f"{p.size_m2:.0f} m²" if p.size_m2 else "—"}</td>
           <td><form method="post" action="/admin/catalog/property/{p.id}/availability" style="display:inline;margin:0;">
-            <button type="submit" title="{avail_title}" style="background:none;border:none;cursor:pointer;font-size:16px;padding:2px 6px;border-radius:4px;" onmouseover="this.style.background='#222222'" onmouseout="this.style.background='none'">{avail_icon}</button>
+            <button type="submit" title="{avail_title}" class="btn-avail">{avail_icon}</button>
           </form></td>
         </tr>"""
     if not prop_rows:
         prop_rows = '<tr class="empty-row"><td colspan="6">Sin propiedades. Subí un catálogo primero.</td></tr>'
 
-    more = (f'<p style="text-align:center;color:rgba(255,255,255,.35);font-size:12px;padding:14px 0 4px;">'
+    more = (f'<p class="txt-mute" style="text-align:center;font-size:12px;padding:14px 0 4px;">'
             f'Mostrando 20 de {total_props} propiedades</p>') if total_props > 20 else ""
 
     # ── Delete catalog button (only when active catalog exists) ──
@@ -498,9 +631,7 @@ def _admin_html(db: Session, message: str = "", error: str = "") -> str:
     if active:
         delete_catalog_btn = f"""<form method="post" action="/admin/catalog/delete" style="margin-left:auto;"
             onsubmit="return confirm('¿Eliminar el catálogo activo y todas sus propiedades? Esta acción no se puede deshacer.')">
-          <button type="submit" style="padding:8px 16px;background:#1A1A1A;color:#EF4444;border:1.5px solid rgba(239,68,68,.4);border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;">
-            🗑 Borrar catálogo
-          </button>
+          <button type="submit" class="btn-danger-outline">🗑 Borrar catálogo</button>
         </form>"""
 
     return f"""<!DOCTYPE html>
@@ -508,20 +639,12 @@ def _admin_html(db: Session, message: str = "", error: str = "") -> str:
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Panel — El Filtro de Oro</title>
+  <title>Panel — Auris</title>
   {_STYLE}
 </head>
 <body>
 
-<!-- Header -->
-<header class="header">
-  <div class="header-brand">
-    <span class="emoji">🏠</span>
-    {_esc(settings.agency_name)}
-    <span class="header-badge">Admin</span>
-  </div>
-  <a href="/admin/logout" class="btn-logout">Cerrar sesión</a>
-</header>
+{_header_html(settings.agency_name)}
 
 <main class="main">
   {_nav_tabs_html("catalog")}
@@ -551,7 +674,7 @@ def _admin_html(db: Session, message: str = "", error: str = "") -> str:
       {delete_catalog_btn}
     </div>
     <div class="card-body">
-      <p style="font-size:13px;color:rgba(255,255,255,.45);margin-bottom:14px;">
+      <p class="txt-mute" style="font-size:13px;margin-bottom:14px;">
         Subí el archivo actualizado. El catálogo anterior se reemplaza automáticamente.
       </p>
       <div class="formats">
@@ -670,14 +793,14 @@ def _leads_html(
         fecha  = lead.created_at.strftime("%d/%m/%Y") if lead.created_at else "—"
         rows += f"""<tr class="clickable" onclick="location.href='/admin/leads/{lead.id}'">
           <td><strong>{_esc(lead.name or "—")}</strong></td>
-          <td style="color:rgba(255,255,255,.45);">+{_esc(lead.phone_number)}</td>
+          <td class="txt-mute">+{_esc(lead.phone_number)}</td>
           <td>{_esc(intent)}</td>
           <td>{_esc(ptype)}</td>
           <td>{_esc(budget)}</td>
           <td>{score_html}</td>
           <td><span class="{cat_cls}">{cat_lbl}</span></td>
           <td><span class="{st_cls}">{st_lbl}</span></td>
-          <td style="color:rgba(255,255,255,.45);">{fecha}</td>
+          <td class="txt-mute">{fecha}</td>
         </tr>"""
     if not rows:
         rows = '<tr class="empty-row"><td colspan="9">No hay leads que coincidan con los filtros.</td></tr>'
@@ -722,18 +845,11 @@ def _leads_html(
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Leads CRM — El Filtro de Oro</title>
+  <title>Leads CRM — Auris</title>
   {_STYLE}
 </head>
 <body>
-<header class="header">
-  <div class="header-brand">
-    <span class="emoji">🏠</span>
-    {_esc(settings.agency_name)}
-    <span class="header-badge">Admin</span>
-  </div>
-  <a href="/admin/logout" class="btn-logout">Cerrar sesión</a>
-</header>
+{_header_html(settings.agency_name)}
 <main class="main">
   {_nav_tabs_html("leads")}
   {alert}
@@ -744,16 +860,16 @@ def _leads_html(
       <div class="stat-value">{total}</div>
       <div class="stat-label">Total leads</div>
     </div>
-    <div class="stat-card" style="border-top-color:#00E5FF;">
-      <div class="stat-value" style="color:#00E5FF;">{hot}</div>
+    <div class="stat-card cat-hot">
+      <div class="stat-value">{hot}</div>
       <div class="stat-label">🔥 HOT</div>
     </div>
-    <div class="stat-card" style="border-top-color:#F59E0B;">
-      <div class="stat-value" style="color:#F59E0B;">{warm}</div>
+    <div class="stat-card cat-warm">
+      <div class="stat-value">{warm}</div>
       <div class="stat-label">🌡️ WARM</div>
     </div>
-    <div class="stat-card" style="border-top-color:#60A5FA;">
-      <div class="stat-value" style="color:#60A5FA;">{cold}</div>
+    <div class="stat-card cat-cold">
+      <div class="stat-value">{cold}</div>
       <div class="stat-label">❄️ COLD</div>
     </div>
   </div>
@@ -783,6 +899,7 @@ def _leads_html(
     </div>
   </div>
 </main>
+{_JS}
 </body>
 </html>"""
 
@@ -919,7 +1036,7 @@ def _lead_detail_html(lead: Lead, message: str = "", error: str = "") -> str:
         alert = f'<div class="alert alert-error">❌ {_esc(error)}</div>'
 
     # ── Qualification data grid ──
-    _empty = '<span style="color:#adb5bd">—</span>'
+    _empty = '<span class="txt-mute">—</span>'
 
     def drow(label, value):
         val_html = _esc(value) if value else _empty
@@ -945,10 +1062,10 @@ def _lead_detail_html(lead: Lead, message: str = "", error: str = "") -> str:
     )
     notes_html = ""
     if lead.notes:
-        notes_html = f'<div style="margin-top:16px;padding:12px 16px;background:rgba(245,158,11,.1);border-left:3px solid #F59E0B;border-radius:4px;font-size:13px;color:rgba(255,255,255,.75);white-space:pre-wrap;">{_esc(lead.notes)}</div>'
+        notes_html = f'<div class="notes-box" style="margin-top:16px;">{_esc(lead.notes)}</div>'
 
     notes_form_html = f"""<div style="margin-top:20px;">
-  <p style="font-size:11px;font-weight:700;color:rgba(255,255,255,.45);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;">Agregar nota</p>
+  <p class="txt-mute" style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;">Agregar nota</p>
   <form method="post" action="/admin/leads/{lead.id}/notes" class="notes-form">
     <textarea name="note_text" placeholder="Ej: Llamé el lunes, interesado en la propiedad de Rawson..."></textarea>
     <button type="submit" class="btn-save-note">Guardar nota</button>
@@ -969,7 +1086,7 @@ def _lead_detail_html(lead: Lead, message: str = "", error: str = "") -> str:
         ts = m.created_at.strftime("%d/%m %H:%M") if m.created_at else ""
         chat_html += f'<div class="chat-msg {_esc(m.role)}">{_esc(m.content)}<div class="chat-time">{ts}</div></div>'
     if not chat_html:
-        chat_html = '<p style="text-align:center;color:rgba(255,255,255,.35);padding:24px;font-size:13px;">Sin mensajes registrados.</p>'
+        chat_html = '<p class="txt-mute" style="text-align:center;padding:24px;font-size:13px;">Sin mensajes registrados.</p>'
 
     created = lead.created_at.strftime("%d/%m/%Y %H:%M") if lead.created_at else "—"
 
@@ -978,18 +1095,11 @@ def _lead_detail_html(lead: Lead, message: str = "", error: str = "") -> str:
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>{_esc(lead.name or lead.phone_number)} — CRM</title>
+  <title>{_esc(lead.name or lead.phone_number)} — Auris CRM</title>
   {_STYLE}
 </head>
 <body>
-<header class="header">
-  <div class="header-brand">
-    <span class="emoji">🏠</span>
-    {_esc(settings.agency_name)}
-    <span class="header-badge">Admin</span>
-  </div>
-  <a href="/admin/logout" class="btn-logout">Cerrar sesión</a>
-</header>
+{_header_html(settings.agency_name)}
 <main class="main">
   {_nav_tabs_html("leads")}
   {alert}
@@ -1005,9 +1115,7 @@ def _lead_detail_html(lead: Lead, message: str = "", error: str = "") -> str:
     </form>
     <form method="post" action="/admin/leads/{lead.id}/delete"
           onsubmit="return confirm('¿Eliminar este lead y toda su conversación? Esta acción no se puede deshacer.')">
-      <button type="submit" style="padding:10px 18px;background:#1A1A1A;color:#EF4444;border:1.5px solid rgba(239,68,68,.4);border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;">
-        🗑 Eliminar
-      </button>
+      <button type="submit" class="btn-danger-outline">🗑 Eliminar</button>
     </form>
   </div>
 
@@ -1015,7 +1123,7 @@ def _lead_detail_html(lead: Lead, message: str = "", error: str = "") -> str:
   <div class="card">
     <div class="card-header">
       <span class="icon">👤</span>
-      <h2>{_esc(lead.name or "Sin nombre")} &nbsp;<span style="font-weight:400;color:rgba(255,255,255,.45);font-size:13px;">+{_esc(lead.phone_number)}</span></h2>
+      <h2>{_esc(lead.name or "Sin nombre")} &nbsp;<span class="txt-mute" style="font-weight:400;font-size:13px;">+{_esc(lead.phone_number)}</span></h2>
     </div>
     <div class="card-body">
       <div class="lead-detail-grid">
@@ -1030,7 +1138,7 @@ def _lead_detail_html(lead: Lead, message: str = "", error: str = "") -> str:
         {score_html}
         {cat_html}
         {st_html}
-        <span style="font-size:12px;color:rgba(255,255,255,.35);margin-left:auto;">Creado {created}</span>
+        <span class="txt-mute" style="font-size:12px;margin-left:auto;">Creado {created}</span>
       </div>
       {notes_html}
       {notes_form_html}
@@ -1050,6 +1158,7 @@ def _lead_detail_html(lead: Lead, message: str = "", error: str = "") -> str:
     </div>
   </div>
 </main>
+{_JS}
 </body>
 </html>"""
 
@@ -1085,25 +1194,18 @@ def _lead_edit_html(lead: Lead, error: str = "") -> str:
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Editar lead — {_esc(lead.name or lead.phone_number)}</title>
+  <title>Editar lead — Auris</title>
   {_STYLE}
 </head>
 <body>
-<header class="header">
-  <div class="header-brand">
-    <span class="emoji">🏠</span>
-    {_esc(settings.agency_name)}
-    <span class="header-badge">Admin</span>
-  </div>
-  <a href="/admin/logout" class="btn-logout">Cerrar sesión</a>
-</header>
+{_header_html(settings.agency_name)}
 <main class="main">
   {_nav_tabs_html("leads")}
   {alert}
 
   <div class="action-bar">
     <a href="/admin/leads/{lead.id}" class="btn-back">← Volver al lead</a>
-    <h2 style="font-size:16px;font-weight:700;color:#FFFFFF;">Editar datos de {_esc(lead.name or lead.phone_number)}</h2>
+    <h2 style="font-size:16px;font-weight:700;color:var(--txt-1);">Editar datos de {_esc(lead.name or lead.phone_number)}</h2>
   </div>
 
   <div class="card">
@@ -1157,6 +1259,7 @@ def _lead_edit_html(lead: Lead, error: str = "") -> str:
     </div>
   </div>
 </main>
+{_JS}
 </body>
 </html>"""
 

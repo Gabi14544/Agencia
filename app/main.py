@@ -14,7 +14,7 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 app = FastAPI(
-    title="El Filtro de Oro — Agente de Cualificación Inmobiliaria",
+    title="Auris — Agente de Cualificación Inmobiliaria",
     description="MVP: Lead qualification agent for real estate agencies via WhatsApp",
     version="1.0.0",
 )
