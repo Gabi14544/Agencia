@@ -309,7 +309,10 @@ _STYLE = """
   /* ── Login ── */
   .login-wrap {
     min-height: 100vh; display: flex; align-items: center; justify-content: center;
-    background: var(--bg-main);
+    background: var(--bg-main); position: relative;
+  }
+  .login-theme-wrap {
+    position: absolute; top: 20px; right: 24px;
   }
   .login-card {
     background: var(--bg-card); border-radius: 18px;
@@ -318,9 +321,10 @@ _STYLE = """
     border: 1px solid var(--border);
   }
   .login-logo { text-align: center; margin-bottom: 36px; }
-  .login-logo .logo-mark { display: inline-flex; }
-  .login-logo h1 { font-size: 28px; font-weight: 700; color: var(--gold); margin-top: 14px; letter-spacing: 3px; font-family: 'IBM Plex Sans', sans-serif; }
-  .login-logo p  { font-size: 13px; color: var(--txt-2); margin-top: 6px; font-family: 'IBM Plex Mono', monospace; letter-spacing: 1px; }
+  .login-logo-icon { display: block; margin: 0 auto; color: var(--gold); }
+  .login-logo h1 { font-size: 28px; font-weight: 700; color: var(--gold); margin-top: 16px; letter-spacing: 4px; font-family: 'IBM Plex Sans', sans-serif; }
+  .login-logo .by-ssi { font-size: 10px; font-weight: 700; color: var(--txt-3); margin-top: 3px; letter-spacing: 3px; font-family: 'IBM Plex Mono', monospace; text-transform: uppercase; }
+  .login-logo .login-desc { font-size: 13px; color: var(--txt-2); margin-top: 14px; font-family: 'IBM Plex Mono', monospace; letter-spacing: 1px; }
   .form-group { margin-bottom: 22px; }
   .form-group label { display: block; font-size: 13px; font-weight: 600; color: var(--txt-2); margin-bottom: 8px; }
   .form-group input[type=password] {
@@ -543,14 +547,20 @@ def _login_html(error: bool = False) -> str:
 </head>
 <body>
 <div class="login-wrap">
+  <!-- Theme toggle flotante -->
+  <div class="login-theme-wrap">
+    <button id="btn-theme" class="btn-theme" type="button" aria-label="Cambiar tema">☀️</button>
+  </div>
+
   <div class="login-card">
     <div class="login-logo">
-      <svg class="logo-mark" width="54" height="54" viewBox="0 0 22 22" fill="none" aria-hidden="true">
-        <path d="M3 3.5h16l-6 7.5v7l-4-1.5V11L3 3.5z"
-              stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" fill="none"/>
+      <!-- Logo Auris: embudo sólido relleno -->
+      <svg class="login-logo-icon" width="64" height="64" viewBox="0 0 22 22" aria-hidden="true">
+        <path d="M3 3.5h16l-6 7.5v7l-4-1.5V11L3 3.5z" fill="currentColor"/>
       </svg>
-      <h1 class="brand-name" style="font-size:28px;letter-spacing:3px;margin-top:10px;">AURIS</h1>
-      <p>Panel de administración</p>
+      <h1>AURIS</h1>
+      <p class="by-ssi">BY SSI</p>
+      <p class="login-desc">Panel de administración</p>
     </div>
     {alert}
     <form method="post" action="/admin/login">
