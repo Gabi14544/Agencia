@@ -554,9 +554,10 @@ def _login_html(error: bool = False) -> str:
 
   <div class="login-card">
     <div class="login-logo">
-      <!-- Logo Auris: embudo sólido relleno -->
-      <svg class="login-logo-icon" width="64" height="64" viewBox="0 0 22 22" aria-hidden="true">
-        <path d="M3 3.5h16l-6 7.5v7l-4-1.5V11L3 3.5z" fill="currentColor"/>
+      <!-- Logo Auris: embudo outline con trazo -->
+      <svg class="login-logo-icon" width="64" height="64" viewBox="0 0 22 22" fill="none" aria-hidden="true">
+        <path d="M3 3.5h16l-6 7.5v7l-4-1.5V11L3 3.5z"
+              stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" fill="none"/>
       </svg>
       <h1>AURIS</h1>
       <p class="by-ssi">BY SSI</p>
