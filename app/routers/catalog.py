@@ -1,8 +1,11 @@
 import json
+import os
+import secrets
 
-from fastapi import APIRouter, Depends, HTTPException, UploadFile, File
+from fastapi import APIRouter, Depends, File, Header, HTTPException, UploadFile
 from sqlalchemy.orm import Session
 
+from app.config import settings
 from app.database.db import get_db
 from app.integrations.catalog_parser import parse_catalog
 from app.models.property import CatalogUpload, Property
@@ -13,7 +16,15 @@ ALLOWED_EXTENSIONS = {"csv", "xlsx", "xls", "json", "txt"}
 MAX_FILE_SIZE = 5 * 1024 * 1024  # 5 MB
 
 
-@router.post("/catalog/upload")
+def _require_api_key(x_admin_key: str | None = Header(default=None)) -> None:
+    """Protect catalog upload with the same key used for the admin panel."""
+    if not x_admin_key or not secrets.compare_digest(
+        x_admin_key.encode("utf-8"), settings.admin_password.encode("utf-8")
+    ):
+        raise HTTPException(status_code=401, detail="API key requerida (header X-Admin-Key)")
+
+
+@router.post("/catalog/upload", dependencies=[Depends(_require_api_key)])
 async def upload_catalog(
     file: UploadFile = File(...),
     db: Session = Depends(get_db),
@@ -21,8 +32,10 @@ async def upload_catalog(
     """
     Upload a property catalog. Replaces the previous active catalog.
     Accepts: CSV, XLSX, JSON, TXT — any column names.
+    Requires header: X-Admin-Key
     """
-    ext = file.filename.rsplit(".", 1)[-1].lower() if file.filename and "." in file.filename else "txt"
+    safe_name = os.path.basename(file.filename or "catalog.txt")
+    ext = safe_name.rsplit(".", 1)[-1].lower() if "." in safe_name else "txt"
     if ext not in ALLOWED_EXTENSIONS:
         raise HTTPException(
             status_code=400,
@@ -33,7 +46,7 @@ async def upload_catalog(
     if len(content) > MAX_FILE_SIZE:
         raise HTTPException(status_code=400, detail="El archivo supera el límite de 5 MB.")
 
-    fmt, properties = parse_catalog(file.filename or "catalog.txt", content)
+    fmt, properties = parse_catalog(safe_name, content)
 
     if not properties:
         raise HTTPException(
@@ -48,7 +61,7 @@ async def upload_catalog(
 
     # Create new catalog upload record
     upload = CatalogUpload(
-        filename=file.filename or "catalog",
+        filename=safe_name,
         file_format=fmt,
         total_properties=len(properties),
         is_active=True,

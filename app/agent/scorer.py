@@ -42,9 +42,9 @@ def score_lead(lead: Lead) -> tuple[int, str]:
 
     score = max(1, min(10, points))
 
-    if score >= 6:
+    if score >= 8:
         category = "hot"
-    elif score >= 3:
+    elif score >= 5:
         category = "warm"
     else:
         category = "cold"

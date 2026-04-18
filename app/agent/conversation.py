@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 
 from app.agent.scorer import is_qualification_complete, score_lead
 from app.config import settings
-from app.integrations import claude as gemini_client  # Claude como motor de IA
+from app.integrations import claude as claude_client
 from app.integrations.email_notifier import send_hot_lead_email
 from app.integrations.evolution import send_text
 from app.models.lead import Lead, Message
@@ -142,7 +142,7 @@ async def process_message(db: Session, phone_number: str, user_text: str, push_n
         catalog_context = f"Nombre del usuario: {lead.name}\n" + catalog_context if catalog_context else f"Nombre del usuario: {lead.name}"
 
     try:
-        reply_text, lead_updates = gemini_client.get_response(history, catalog_context=catalog_context)
+        reply_text, lead_updates = claude_client.get_response(history, catalog_context=catalog_context)
     except Exception as exc:
         logger.error("Gemini API error for %s: %s", phone_number, exc)
         await send_text(
