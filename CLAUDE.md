@@ -22,7 +22,7 @@ Funciona como asistente virtual 24/7 en WhatsApp: califica leads de forma natura
 | WhatsApp | Evolution API (self-hosted en VPS via EasyPanel) |
 | Base de datos | SQLite + SQLAlchemy 2.0 |
 | Notificaciones email | Gmail SMTP (puerto 587, STARTTLS) con HTML estilizado |
-| Scheduler | APScheduler (resúmenes diarios/semanales) |
+| Scheduler | APScheduler (resúmenes diarios/semanales — desactivado, plan premium) |
 | Deploy | EasyPanel (Docker en VPS con Ubuntu) |
 
 ---
@@ -36,9 +36,9 @@ agencia/
 ├── requirements.txt
 ├── sample_catalog.csv                 ← catálogo demo (San Juan, Argentina)
 ├── docs/
-│   └── auris-informe.html             ← documento informativo (WIP)
+│   └── auris-informe.html             ← documento informativo para clientes
 ├── app/
-│   ├── main.py                        ← FastAPI app title="Auris — Agente..."
+│   ├── main.py                        ← FastAPI app + security headers middleware
 │   ├── config.py                      ← Pydantic Settings (env vars)
 │   ├── agent/
 │   │   ├── conversation.py            ← orquestador principal
@@ -56,7 +56,7 @@ agencia/
 │   │   └── db.py                      ← engine SQLite, SessionLocal, init_db()
 │   ├── routers/
 │   │   ├── webhook.py                 ← POST /webhook/evolution
-│   │   ├── leads.py                   ← GET /leads, /leads/export, /leads/{id}
+│   │   ├── leads.py                   ← GET /leads, /leads/export, /leads/{id} (requieren X-Admin-Key)
 │   │   ├── catalog.py                 ← POST /catalog/upload, GET /catalog
 │   │   └── admin.py                   ← Panel CRM completo con dark/light toggle
 │   └── tasks/
@@ -80,7 +80,7 @@ AGENCY_NAME=Inmobiliaria Demo
 GMAIL_SENDER=...                        # cuenta Gmail remitente
 GMAIL_APP_PASSWORD=...                  # App Password de Google (no la contraseña real)
 NOTIFICATION_EMAIL=...                  # email del asesor que recibe alertas HOT
-ADMIN_PASSWORD=filtro2024              # Contraseña del panel /admin — CAMBIAR por cliente
+ADMIN_PASSWORD=filtro2024              # Contraseña del panel /admin Y API key de /leads — CAMBIAR por cliente
 CATALOG_CONTEXT_LIMIT=50               # Máx. propiedades que el agente muestra (default 50)
 ```
 
@@ -146,7 +146,7 @@ La cualificación se considera completa cuando `intent`, `timeline` y al menos u
 
 ### Endpoints
 - `POST /catalog/upload` — sube archivo (CSV/XLSX/JSON/TXT), reemplaza el catálogo activo
-- `GET /catalog` — lista todas las propiedades del catálogo activo
+- `GET /catalog` — lista todas las propiedades del catálogo activo (público)
 - `GET /catalog/uploads` — historial de uploads
 
 ### Parser universal (`catalog_parser.py`)
@@ -165,16 +165,14 @@ En cada mensaje, `conversation.py::_build_catalog_context()`:
 3. Si no hay match, muestra todas las propiedades disponibles (hasta `CATALOG_CONTEXT_LIMIT`)
 4. Pasa el resultado como texto al system prompt de Claude
 
-**Bug corregido:** el límite era 6 hardcodeado — ahora es configurable via env var.
-
 ---
 
 ## Panel de administración (`/admin`) — Auris CRM
 
 Panel web visual completo con diseño **Auris dark/light theme**.
 
-- **Login:** `ADMIN_PASSWORD` env var. Default: `filtro2024`. Cambiar antes de entregar al cliente.
-- **Seguridad:** HMAC key `auris-admin-v1`, cookie `httponly`, `secrets.compare_digest`.
+- **Login:** `ADMIN_PASSWORD` env var. Default: `filtro2024`. **Cambiar antes de entregar al cliente.**
+- **Seguridad:** HMAC key `auris-admin-v1`, cookie `httponly=True`, `secure=True`, `samesite="strict"`, `secrets.compare_digest`.
 - **Toggle dark/light:** botón ☀️/🌙 en header y login. Persiste en `localStorage` (`auris-theme`). Anti-FOUC con IIFE en `<head>`.
 - **Logo:** SVG inline (embudo outline ▽ + "AURIS" + "BY SSI"), `stroke="currentColor"` adapta al tema.
 - **Tipografía:** IBM Plex Sans (UI) + IBM Plex Mono (scores, IDs, timestamps).
@@ -185,25 +183,61 @@ Panel web visual completo con diseño **Auris dark/light theme**.
 
 ---
 
+## Seguridad
+
+### Medidas implementadas
+
+| Área | Implementación |
+|---|---|
+| XSS en email | `html.escape()` en todos los campos de usuario en `email_notifier.py` |
+| SMTP header injection | `_sanitize_header()` elimina `\r\n` de Subject y From |
+| Path traversal | `os.path.basename()` en filename de uploads de catálogo |
+| Cookie de sesión | `httponly=True`, `secure=True`, `samesite="strict"` |
+| Teléfonos inválidos | Regex `^\d{7,15}$` en webhook; rechaza formatos no válidos |
+| Logs de PII | `_mask_phone()` enmascara números en todos los logs |
+| Error disclosure | Errores internos solo se loguean, nunca se devuelven al cliente |
+| Security headers | Middleware global: `X-Frame-Options`, `X-Content-Type-Options`, `X-XSS-Protection`, `Referrer-Policy` |
+| API de leads | Header `X-Admin-Key` requerido (mismo valor que `ADMIN_PASSWORD`) |
+| Password por defecto | Warning en startup si se usa `filtro2024` |
+
+### Autenticación de la API REST
+
+Los endpoints `/leads`, `/leads/{id}`, `/leads/export` y `/test/hot-lead-email` requieren:
+
+```
+X-Admin-Key: <valor de ADMIN_PASSWORD>
+```
+
+`/catalog` es público (solo expone propiedades, sin PII).
+
+En Swagger (`/docs`): clic en **Authorize** → ingresar el key.
+
+### Pendiente (no implementado en MVP)
+- CSRF tokens en formularios del panel admin
+- Rate limiting en `/webhook/evolution`
+- JWT con expiración real para sesiones admin
+
+---
+
 ## Endpoints disponibles
 
-| Método | Path | Descripción |
-|---|---|---|
-| GET | `/health` | Health check |
-| POST | `/webhook/evolution` | Recibe mensajes de WhatsApp |
-| GET | `/leads` | Lista leads (filtros: category, status, date_from/to) |
-| GET | `/leads/{id}` | Detalle de un lead con historial de mensajes |
-| GET | `/leads/export` | Descarga CSV con todos los leads |
-| POST | `/catalog/upload` | Sube catálogo (multipart/form-data, campo `file`) |
-| GET | `/catalog` | Lista propiedades del catálogo activo |
-| GET | `/catalog/uploads` | Historial de uploads |
-| GET | `/test/hot-lead-email` | Prueba envío de email con lead mock |
-| GET | `/admin` | Panel CRM (requiere login) |
-| GET | `/admin/login` | Login del panel |
-| GET | `/admin/leads` | CRM de leads |
-| GET | `/admin/leads/{id}` | Detalle de lead |
-| GET | `/informe` | Documento informativo Auris (HTML estilizado) |
-| GET | `/docs` | Swagger UI |
+| Método | Path | Auth | Descripción |
+|---|---|---|---|
+| GET | `/health` | — | Health check |
+| POST | `/webhook/evolution` | — | Recibe mensajes de WhatsApp |
+| GET | `/leads` | X-Admin-Key | Lista leads (filtros: category, status, date_from/to) |
+| GET | `/leads/{id}` | X-Admin-Key | Detalle de un lead con historial de mensajes |
+| GET | `/leads/export` | X-Admin-Key | Descarga CSV con todos los leads |
+| GET | `/test/hot-lead-email` | X-Admin-Key | Prueba envío de email con lead mock |
+| POST | `/catalog/upload` | — | Sube catálogo (multipart/form-data, campo `file`) |
+| GET | `/catalog` | — | Lista propiedades del catálogo activo |
+| GET | `/catalog/uploads` | — | Historial de uploads |
+| GET | `/admin` | Cookie sesión | Panel CRM (requiere login) |
+| GET | `/admin/login` | — | Login del panel |
+| GET | `/admin/leads` | Cookie sesión | CRM de leads |
+| GET | `/admin/leads/{id}` | Cookie sesión | Detalle de lead |
+| GET | `/informe` | — | Documento informativo Auris (HTML estilizado) |
+| GET | `/docs` | — | Swagger UI |
 
 ---
 
@@ -239,7 +273,8 @@ Para redesplegar: push al branch → EasyPanel redeploy automático.
 | Health check 503 | Destino protocolo EasyPanel en HTTPS | Cambiar a HTTP, puerto 8000 |
 | Webhook no responde | "Webhook by Events" activado en Evolution | Desactivarlo |
 | Email no llega | Variables Gmail no guardadas en EasyPanel | Re-ingresar y hacer clic en Save |
-| Sesión admin inválida tras deploy | HMAC key rotada a `auris-admin-v1` | Re-loguearse — es esperado |
+| Sesión admin inválida tras deploy | Cookie con `secure=True` requiere HTTPS | Acceder via URL HTTPS de EasyPanel, no HTTP local |
+| GET /leads devuelve 401 | Falta header X-Admin-Key | Agregar header con valor de ADMIN_PASSWORD |
 
 ---
 
@@ -289,7 +324,8 @@ El código existe y está listo en `app/tasks/summaries.py` pero **el scheduler 
 ## Tareas pendientes / próximas features
 
 - [ ] Activar resúmenes automáticos (plan premium) — código listo en `summaries.py`
+- [ ] CSRF tokens en formularios del panel admin
+- [ ] Rate limiting en `/webhook/evolution` para evitar spam/DoS
 - [ ] Soporte para imágenes de propiedades en el catálogo
 - [ ] Multi-tenant: configuración por cliente (múltiples inmobiliarias)
 - [ ] Webhook de Evolution para confirmación de lectura (doble check azul)
-- [ ] Rate limiting para evitar spam
