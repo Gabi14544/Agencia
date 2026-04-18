@@ -21,6 +21,9 @@ class Settings(BaseSettings):
     # Admin panel
     admin_password: str = "filtro2024"
 
+    # Catálogo — máximo de propiedades que el agente muestra por mensaje
+    catalog_context_limit: int = 50
+
     model_config = {"env_file": ".env", "env_file_encoding": "utf-8"}
 
 

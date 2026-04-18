@@ -3,6 +3,7 @@ import logging
 from sqlalchemy.orm import Session
 
 from app.agent.scorer import is_qualification_complete, score_lead
+from app.config import settings
 from app.integrations import claude as gemini_client  # Claude como motor de IA
 from app.integrations.email_notifier import send_hot_lead_email
 from app.integrations.evolution import send_text
@@ -36,7 +37,7 @@ def _build_catalog_context(db: Session, lead: Lead) -> str:
     if lead.budget_min:
         query = query.filter(Property.price >= lead.budget_min * 0.8)
 
-    props = query.limit(20).all()
+    props = query.limit(settings.catalog_context_limit).all()
 
     # If no match with filters, fall back to all available properties
     if not props:
@@ -46,7 +47,7 @@ def _build_catalog_context(db: Session, lead: Lead) -> str:
                 Property.catalog_id == active.id,
                 Property.is_available == True,
             )
-            .limit(20)
+            .limit(settings.catalog_context_limit)
             .all()
         )
 
