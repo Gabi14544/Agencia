@@ -253,7 +253,7 @@ En Swagger (`/docs`): clic en **Authorize** → ingresar el key.
 
 - **Servicio:** `gabi-project` → `agente`
 - **URL:** `https://gabi-project-agente.rr4srb.easypanel.host`
-- **Branch:** `claude/real-estate-agent-mvp-5G0bO`
+- **Branch:** `main`
 - **Dockerfile:** en raíz del repo
 - **Puerto interno:** 8000 (HTTP)
 - **Protocolo destino EasyPanel:** HTTP (no HTTPS)
@@ -311,9 +311,9 @@ Para migrar a PostgreSQL en el futuro: cambiar solo `DATABASE_URL` en EasyPanel.
 
 ## Branch de desarrollo
 
-`claude/real-estate-agent-mvp-5G0bO`
+`main` — branch de producción, EasyPanel deploya automáticamente al pushear.
 
-Todos los cambios van a este branch. Para deployar, pushear a este branch.
+Para cambios futuros: crear un branch de feature → PR → merge a `main` → EasyPanel redeploya.
 
 ---
 
