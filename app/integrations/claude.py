@@ -57,7 +57,7 @@ def get_response(conversation_history: list[dict], catalog_context: str = "") ->
         try:
             response = _client.messages.create(
                 model=_MODEL,
-                max_tokens=1024,
+                max_tokens=2048,
                 system=system,
                 messages=messages,
             )

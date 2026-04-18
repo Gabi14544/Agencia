@@ -54,8 +54,9 @@ def _build_catalog_context(db: Session, lead: Lead) -> str:
     if not props:
         return ""
 
-    lines = []
-    for p in props:
+    total = len(props)
+    lines = [f"Total de propiedades en catálogo: {total}"]
+    for i, p in enumerate(props, 1):
         parts = []
         if p.property_type:
             parts.append(p.property_type.capitalize())
@@ -71,7 +72,7 @@ def _build_catalog_context(db: Session, lead: Lead) -> str:
             parts.append(f"{p.size_m2:.0f} m²")
         if p.description:
             parts.append(f"— {p.description[:200]}")
-        lines.append("• " + " | ".join(parts))
+        lines.append(f"[{i}/{total}] " + " | ".join(parts))
 
     return "\n".join(lines)
 
