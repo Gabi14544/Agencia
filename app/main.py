@@ -2,6 +2,7 @@ import logging
 import os
 
 from fastapi import FastAPI
+from fastapi.responses import FileResponse, HTMLResponse
 
 from app.database.db import init_db
 from app.routers import admin, catalog, leads, webhook
@@ -86,3 +87,10 @@ async def shutdown():
 @app.get("/health")
 def health():
     return {"status": "ok"}
+
+
+@app.get("/informe", response_class=HTMLResponse, include_in_schema=False)
+def informe():
+    path = os.path.join(os.path.dirname(__file__), "..", "docs", "auris-informe.html")
+    with open(path, "r", encoding="utf-8") as f:
+        return HTMLResponse(content=f.read())
