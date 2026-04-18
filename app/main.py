@@ -1,9 +1,11 @@
 import logging
 import os
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.middleware.base import BaseHTTPMiddleware
 from fastapi.responses import FileResponse, HTMLResponse
 
+from app.config import settings
 from app.database.db import init_db
 from app.routers import admin, catalog, leads, webhook
 
@@ -20,6 +22,19 @@ app = FastAPI(
     version="1.0.0",
 )
 
+
+class _SecurityHeadersMiddleware(BaseHTTPMiddleware):
+    async def dispatch(self, request: Request, call_next):
+        response = await call_next(request)
+        response.headers.setdefault("X-Frame-Options", "DENY")
+        response.headers.setdefault("X-Content-Type-Options", "nosniff")
+        response.headers.setdefault("X-XSS-Protection", "1; mode=block")
+        response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+        return response
+
+
+app.add_middleware(_SecurityHeadersMiddleware)
+
 app.include_router(webhook.router)
 app.include_router(leads.router)
 app.include_router(catalog.router)
@@ -30,6 +45,11 @@ app.include_router(admin.router)
 async def startup():
     init_db()
     _seed_sample_catalog()
+    if settings.admin_password == "filtro2024":
+        logger.warning(
+            "SEGURIDAD: Se está usando la contraseña de admin por defecto. "
+            "Establecé ADMIN_PASSWORD en las variables de entorno antes de usar en producción."
+        )
 
 
 def _seed_sample_catalog() -> None:

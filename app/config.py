@@ -19,7 +19,7 @@ class Settings(BaseSettings):
     notification_email: str = ""
 
     # Admin panel
-    admin_password: str = "filtro2024"
+    admin_password: str = "filtro2024"  # CAMBIAR en producción via env var ADMIN_PASSWORD
 
     # Catálogo — máximo de propiedades que el agente muestra por mensaje
     catalog_context_limit: int = 50

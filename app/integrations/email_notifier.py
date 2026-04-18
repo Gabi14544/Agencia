@@ -1,3 +1,4 @@
+import html as html_module
 import logging
 import smtplib
 from email.mime.multipart import MIMEMultipart
@@ -60,7 +61,7 @@ def _build_html(lead: Lead) -> str:
         '<p style="margin:0;padding:12px 16px;background:rgba(201,162,39,.1);'
         'border-left:3px solid #C9A227;border-radius:4px;'
         'color:#EDE9E0;font-size:14px;line-height:1.5;">'
-        + lead.notes +
+        + html_module.escape(lead.notes) +
         '</p></td></tr>'
         if lead.notes else ""
     )
@@ -96,14 +97,14 @@ def _build_html(lead: Lead) -> str:
         <tr>
           <td style="background:#0D0F18;padding:16px 32px;text-align:center;">
             <p style="margin:0;font-size:18px;color:#EDE9E0;font-weight:600;">
-              {lead.name or 'Nombre no registrado'}
+              {html_module.escape(lead.name) if lead.name else 'Nombre no registrado'}
             </p>
             <p style="margin:8px 0 0;display:inline-block;">
               <span style="display:inline-block;padding:4px 14px;
                            background:rgba(201,162,39,.15);border-radius:20px;
                            color:#C9A227;font-size:14px;font-weight:600;
                            font-family:'IBM Plex Mono',Consolas,monospace;">
-                📱 +{lead.phone_number}
+                📱 +{html_module.escape(lead.phone_number)}
               </span>
             </p>
           </td>
@@ -159,15 +160,23 @@ def _build_html(lead: Lead) -> str:
 </html>"""
 
 
+def _sanitize_header(value: str) -> str:
+    """Strip CR/LF to prevent SMTP header injection."""
+    return value.replace("\r", "").replace("\n", "") if value else ""
+
+
 def send_hot_lead_email(lead: Lead) -> None:
     """Send a styled HTML email notification for a HOT lead."""
     if not all([settings.gmail_sender, settings.gmail_app_password, settings.notification_email]):
         logger.warning("Gmail not configured — skipping email notification")
         return
 
+    display_name = _sanitize_header(lead.name or lead.phone_number)
+    agency = _sanitize_header(settings.agency_name)
+
     msg = MIMEMultipart("alternative")
-    msg["Subject"] = f"🔥 Lead HOT | Score {lead.score}/10 — {lead.name or lead.phone_number}"
-    msg["From"] = f"{settings.agency_name} <{settings.gmail_sender}>"
+    msg["Subject"] = f"🔥 Lead HOT | Score {lead.score}/10 — {display_name}"
+    msg["From"] = f"{agency} <{settings.gmail_sender}>"
     msg["To"] = settings.notification_email
 
     msg.attach(MIMEText(_build_html(lead), "html"))

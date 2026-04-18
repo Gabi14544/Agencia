@@ -927,8 +927,10 @@ async def login_submit(password: str = Form(...)):
     # Compare as bytes so non-ASCII passwords (ñ, á, etc.) don't raise TypeError
     if secrets.compare_digest(password.encode("utf-8"), settings.admin_password.encode("utf-8")):
         resp = RedirectResponse("/admin", status_code=303)
-        resp.set_cookie(_COOKIE_NAME, _session_token(),
-                        max_age=_COOKIE_MAX_AGE, httponly=True, samesite="lax")
+        resp.set_cookie(
+            _COOKIE_NAME, _session_token(),
+            max_age=_COOKIE_MAX_AGE, httponly=True, samesite="strict", secure=True,
+        )
         return resp
     return RedirectResponse("/admin/login?error=1", status_code=303)
 
@@ -964,7 +966,9 @@ async def admin_upload(
     ALLOWED = {"csv", "xlsx", "xls", "json", "txt"}
     MAX_SIZE = 5 * 1024 * 1024
 
-    ext = file.filename.rsplit(".", 1)[-1].lower() if file.filename and "." in file.filename else "txt"
+    import os as _os
+    safe_name = _os.path.basename(file.filename or "catalog.txt")
+    ext = safe_name.rsplit(".", 1)[-1].lower() if "." in safe_name else "txt"
     if ext not in ALLOWED:
         return RedirectResponse(f"/admin?err=Formato+no+soportado:+.{ext}", status_code=303)
 
@@ -972,7 +976,7 @@ async def admin_upload(
     if len(content) > MAX_SIZE:
         return RedirectResponse("/admin?err=El+archivo+supera+el+limite+de+5+MB", status_code=303)
 
-    fmt, properties = parse_catalog(file.filename or "catalog.txt", content)
+    fmt, properties = parse_catalog(safe_name, content)
     if not properties:
         return RedirectResponse("/admin?err=No+se+pudieron+extraer+propiedades.+Verifica+el+archivo.", status_code=303)
 
@@ -980,7 +984,7 @@ async def admin_upload(
     db.commit()
 
     upload = CatalogUpload(
-        filename=file.filename or "catalog",
+        filename=safe_name,
         file_format=fmt,
         total_properties=len(properties),
         is_active=True,

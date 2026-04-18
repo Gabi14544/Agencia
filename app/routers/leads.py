@@ -135,4 +135,6 @@ def test_hot_lead_email():
         send_hot_lead_email(mock_lead)
         return {"status": "ok", "message": "Email de prueba enviado correctamente"}
     except Exception as exc:
-        raise HTTPException(status_code=500, detail=str(exc))
+        import logging as _logging
+        _logging.getLogger(__name__).error("Test email failed: %s", exc, exc_info=True)
+        raise HTTPException(status_code=500, detail="Error al enviar el email. Verificá la configuración SMTP.")

@@ -1,4 +1,5 @@
 import logging
+import re
 
 from fastapi import APIRouter, Depends, Request
 from sqlalchemy.orm import Session
@@ -8,6 +9,14 @@ from app.database.db import get_db
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
+
+_PHONE_RE = re.compile(r"^\d{7,15}$")
+
+
+def _mask_phone(phone: str) -> str:
+    if len(phone) > 4:
+        return phone[:3] + "*" * (len(phone) - 3)
+    return "***"
 
 
 @router.post("/webhook/evolution")
@@ -52,11 +61,16 @@ async def evolution_webhook(request: Request, db: Session = Depends(get_db)):
     if not remote_jid:
         return {"status": "ok"}
 
-    # Extract phone number (strip @s.whatsapp.net or @g.us for groups)
-    phone_number = remote_jid.split("@")[0]
-
     # Skip group messages
     if remote_jid.endswith("@g.us"):
+        return {"status": "ok"}
+
+    # Extract phone number (strip @s.whatsapp.net)
+    phone_number = remote_jid.split("@")[0]
+
+    # Validate phone number format
+    if not _PHONE_RE.match(phone_number):
+        logger.warning("Rejected invalid phone format: %s", _mask_phone(phone_number))
         return {"status": "ok"}
 
     message = data.get("message", {})
@@ -70,7 +84,7 @@ async def evolution_webhook(request: Request, db: Session = Depends(get_db)):
     if not text.strip():
         return {"status": "ok"}
 
-    logger.info("Incoming message from %s: %s", phone_number, text[:80])
+    logger.info("Incoming message from %s: [%d chars]", _mask_phone(phone_number), len(text))
 
     # pushName: contact name if saved in phone, otherwise WhatsApp profile name
     push_name = data.get("pushName", "").strip()
