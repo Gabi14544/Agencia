@@ -45,7 +45,7 @@ agencia/
 │   │   ├── prompts.py                 ← SYSTEM_PROMPT de Auris + formato [DATOS]
 │   │   └── scorer.py                  ← algoritmo Hot/Warm/Cold
 │   ├── integrations/
-│   │   ├── claude.py                  ← cliente anthropic SDK (single-call)
+│   │   ├── claude.py                  ← cliente Anthropic SDK — importado en conversation.py como claude_client
 │   │   ├── evolution.py               ← cliente Evolution API (send/notify)
 │   │   ├── email_notifier.py          ← HTML email via Gmail SMTP (paleta Auris)
 │   │   └── catalog_parser.py          ← parser universal CSV/XLSX/JSON/TXT
@@ -145,7 +145,7 @@ La cualificación se considera completa cuando `intent`, `timeline` y al menos u
 ## Catálogo de propiedades (adaptativo)
 
 ### Endpoints
-- `POST /catalog/upload` — sube archivo (CSV/XLSX/JSON/TXT), reemplaza el catálogo activo
+- `POST /catalog/upload` — sube archivo (CSV/XLSX/JSON/TXT), reemplaza el catálogo activo **(requiere X-Admin-Key)**
 - `GET /catalog` — lista todas las propiedades del catálogo activo (público)
 - `GET /catalog/uploads` — historial de uploads
 
@@ -202,13 +202,21 @@ Panel web visual completo con diseño **Auris dark/light theme**.
 
 ### Autenticación de la API REST
 
-Los endpoints `/leads`, `/leads/{id}`, `/leads/export` y `/test/hot-lead-email` requieren:
+Los siguientes endpoints requieren el header:
 
 ```
 X-Admin-Key: <valor de ADMIN_PASSWORD>
 ```
 
-`/catalog` es público (solo expone propiedades, sin PII).
+| Endpoint | Motivo |
+|---|---|
+| `POST /catalog/upload` | Evita que terceros sobrescriban el catálogo |
+| `GET /leads` | Contiene PII de clientes |
+| `GET /leads/{id}` | Contiene PII + historial de conversación |
+| `GET /leads/export` | CSV con todos los datos de clientes |
+| `GET /test/hot-lead-email` | Operación administrativa |
+
+`GET /catalog` y `GET /catalog/uploads` son públicos (solo exponen propiedades, sin PII).
 
 En Swagger (`/docs`): clic en **Authorize** → ingresar el key.
 
@@ -229,7 +237,7 @@ En Swagger (`/docs`): clic en **Authorize** → ingresar el key.
 | GET | `/leads/{id}` | X-Admin-Key | Detalle de un lead con historial de mensajes |
 | GET | `/leads/export` | X-Admin-Key | Descarga CSV con todos los leads |
 | GET | `/test/hot-lead-email` | X-Admin-Key | Prueba envío de email con lead mock |
-| POST | `/catalog/upload` | — | Sube catálogo (multipart/form-data, campo `file`) |
+| POST | `/catalog/upload` | X-Admin-Key | Sube catálogo (multipart/form-data, campo `file`) |
 | GET | `/catalog` | — | Lista propiedades del catálogo activo |
 | GET | `/catalog/uploads` | — | Historial de uploads |
 | GET | `/admin` | Cookie sesión | Panel CRM (requiere login) |
@@ -270,11 +278,12 @@ Para redesplegar: push al branch → EasyPanel redeploy automático.
 |---|---|---|
 | Agente muestra solo 6 propiedades | Límite hardcodeado en `_build_catalog_context` | Corregido: ahora usa `CATALOG_CONTEXT_LIMIT` (default 50) |
 | Agente se llama "Jarvis" | Nombre viejo en `prompts.py` | Corregido: ahora dice "Auris" |
+| Scorer marcaba HOT con score 6 | Umbrales incorrectos en `scorer.py` | Corregido: HOT≥8, WARM≥5, COLD<5 |
 | Health check 503 | Destino protocolo EasyPanel en HTTPS | Cambiar a HTTP, puerto 8000 |
 | Webhook no responde | "Webhook by Events" activado en Evolution | Desactivarlo |
 | Email no llega | Variables Gmail no guardadas en EasyPanel | Re-ingresar y hacer clic en Save |
 | Sesión admin inválida tras deploy | Cookie con `secure=True` requiere HTTPS | Acceder via URL HTTPS de EasyPanel, no HTTP local |
-| GET /leads devuelve 401 | Falta header X-Admin-Key | Agregar header con valor de ADMIN_PASSWORD |
+| GET /leads o POST /catalog/upload devuelve 401 | Falta header X-Admin-Key | Agregar header con valor de ADMIN_PASSWORD |
 
 ---
 
