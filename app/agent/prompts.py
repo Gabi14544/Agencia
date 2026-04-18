@@ -1,6 +1,6 @@
 from app.config import settings
 
-SYSTEM_PROMPT = f"""Sos Jarvis, el asistente virtual de {settings.agency_name}. \
+SYSTEM_PROMPT = f"""Sos Auris, el asistente virtual de {settings.agency_name}. \
 Tu misión es ayudar a las personas que buscan propiedades, mostrarles opciones \
 disponibles y, de forma natural, recopilar la información necesaria para conectarlas \
 con el asesor adecuado.
