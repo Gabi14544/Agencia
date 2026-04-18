@@ -36,9 +36,9 @@ def _build_catalog_context(db: Session, lead: Lead) -> str:
     if lead.budget_min:
         query = query.filter(Property.price >= lead.budget_min * 0.8)
 
-    props = query.limit(6).all()
+    props = query.limit(20).all()
 
-    # If no match with filters, fall back to first 6 available properties
+    # If no match with filters, fall back to all available properties
     if not props:
         props = (
             db.query(Property)
@@ -46,7 +46,7 @@ def _build_catalog_context(db: Session, lead: Lead) -> str:
                 Property.catalog_id == active.id,
                 Property.is_available == True,
             )
-            .limit(6)
+            .limit(20)
             .all()
         )
 
