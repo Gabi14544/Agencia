@@ -202,6 +202,7 @@ Panel web visual completo con diseño **Auris dark/light theme**.
 | GET | `/admin/login` | Login del panel |
 | GET | `/admin/leads` | CRM de leads |
 | GET | `/admin/leads/{id}` | Detalle de lead |
+| GET | `/informe` | Documento informativo Auris (HTML estilizado) |
 | GET | `/docs` | Swagger UI |
 
 ---
@@ -272,9 +273,22 @@ Todos los cambios van a este branch. Para deployar, pushear a este branch.
 
 ---
 
+## Resúmenes automáticos (feature desactivada — plan premium)
+
+El código existe y está listo en `app/tasks/summaries.py` pero **el scheduler NO está activo** a propósito. Se ofrece como feature de plan superior.
+
+- `send_daily_summary()` — busca leads WARM de las últimas 24h y los manda por WhatsApp al asesor (`AGENT_PHONE`). Correr todos los días a las 8:00 AM.
+- `send_weekly_summary()` — busca leads COLD de los últimos 7 días y los manda por WhatsApp. Correr los lunes a las 8:00 AM.
+
+**Para activar:** agregar APScheduler en el `startup` de `main.py` con cron `hour=8` para daily y `day_of_week=mon, hour=8` para weekly. El código de las funciones no necesita cambios.
+
+**No activar** sin autorización del cliente — es una feature de diferenciación comercial.
+
+---
+
 ## Tareas pendientes / próximas features
 
-- [ ] Documento informativo HTML (`docs/auris-informe.html`) — en progreso
+- [ ] Activar resúmenes automáticos (plan premium) — código listo en `summaries.py`
 - [ ] Soporte para imágenes de propiedades en el catálogo
 - [ ] Multi-tenant: configuración por cliente (múltiples inmobiliarias)
 - [ ] Webhook de Evolution para confirmación de lectura (doble check azul)
