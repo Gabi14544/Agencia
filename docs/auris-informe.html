@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Auris — Informe de Funcionamiento</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* ── Reset & Variables ─────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:          #08090E;
+      --bg-card:     #111320;
+      --bg-section:  #0D0F18;
+      --bg-hover:    #161826;
+      --border:      #1C1F2E;
+      --border-h:    #252840;
+      --gold:        #C9A227;
+      --gold-l:      #E8C547;
+      --gold-dim:    rgba(201,162,39,.12);
+      --teal:        #00C9B1;
+      --teal-dim:    rgba(0,201,177,.10);
+      --txt-1:       #EDE9E0;
+      --txt-2:       #8A87A0;
+      --txt-3:       #454260;
+      --hot:         #C9A227;
+      --warm:        #00C9B1;
+      --cold:        #6B68A8;
+      --ok:          #3ED68A;
+      --danger:      #E05252;
+      --shadow:      0 4px 32px rgba(0,0,0,.5);
+      --radius:      14px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--txt-1);
+      font-family: 'IBM Plex Sans', system-ui, sans-serif;
+      font-size: 15px;
+      line-height: 1.7;
+    }
+
+    /* ── Layout ─────────────────────────────────────────── */
+    .doc-wrap { max-width: 960px; margin: 0 auto; padding: 0 24px 80px; }
+
+    section { padding: 64px 0 48px; border-bottom: 1px solid var(--border); }
+    section:last-of-type { border-bottom: none; }
+
+    /* ── Typography ─────────────────────────────────────── */
+    h1, h2, h3, h4 { font-weight: 700; line-height: 1.25; }
+
+    .section-label {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    .section-title {
+      font-size: clamp(22px, 4vw, 32px);
+      color: var(--txt-1);
+      margin-bottom: 16px;
+    }
+
+    .section-subtitle {
+      font-size: 16px;
+      color: var(--txt-2);
+      max-width: 680px;
+      margin-bottom: 40px;
+    }
+
+    p { color: var(--txt-2); margin-bottom: 14px; }
+    p:last-child { margin-bottom: 0; }
+    strong { color: var(--txt-1); font-weight: 600; }
+
+    /* ── Cards ──────────────────────────────────────────── */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px 32px;
+      transition: border-color .2s;
+    }
+    .card:hover { border-color: var(--border-h); }
+
+    .card-grid {
+      display: grid;
+      gap: 16px;
+    }
+    .card-grid-2 { grid-template-columns: repeat(2, 1fr); }
+    .card-grid-3 { grid-template-columns: repeat(3, 1fr); }
+
+    @media (max-width: 680px) {
+      .card-grid-2, .card-grid-3 { grid-template-columns: 1fr; }
+    }
+
+    /* ── Benefit cards ──────────────────────────────────── */
+    .benefit-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px 24px;
+      text-align: center;
+      animation: fadeUp .5s ease both;
+    }
+    .benefit-icon { font-size: 36px; margin-bottom: 14px; display: block; }
+    .benefit-title { font-size: 16px; font-weight: 700; color: var(--txt-1); margin-bottom: 8px; }
+    .benefit-desc  { font-size: 13px; color: var(--txt-2); line-height: 1.6; }
+
+    /* ── Tables ─────────────────────────────────────────── */
+    table { width: 100%; border-collapse: collapse; }
+    th {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--txt-2);
+      padding: 12px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-section);
+    }
+    td {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      color: var(--txt-1);
+      font-size: 14px;
+      vertical-align: middle;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: var(--bg-hover); }
+    .tbl-wrap {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    /* ── Badges / Pills ─────────────────────────────────── */
+    .badge {
+      display: inline-block;
+      padding: 3px 12px;
+      border-radius: 20px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: .5px;
+    }
+    .badge-hot  { background: rgba(201,162,39,.15);  color: var(--hot); }
+    .badge-warm { background: rgba(0,201,177,.15);   color: var(--warm); }
+    .badge-cold { background: rgba(107,104,168,.15); color: var(--cold); }
+    .badge-fmt  { background: var(--bg-hover); color: var(--txt-2); border: 1px solid var(--border); }
+
+    /* ── Flow diagram ───────────────────────────────────── */
+    .flow { display: flex; flex-direction: column; gap: 0; }
+    .flow-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 20px;
+      position: relative;
+    }
+    .flow-step:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      left: 22px;
+      top: 52px;
+      width: 2px;
+      height: calc(100% - 12px);
+      background: linear-gradient(to bottom, var(--gold), var(--border));
+    }
+    .flow-dot {
+      flex-shrink: 0;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--bg-card);
+      border: 2px solid var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--gold);
+      position: relative;
+      z-index: 1;
+    }
+    .flow-body {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 20px;
+      flex: 1;
+      margin-bottom: 16px;
+    }
+    .flow-body h4 { font-size: 15px; color: var(--txt-1); margin-bottom: 4px; }
+    .flow-body p  { font-size: 13px; color: var(--txt-2); margin: 0; }
+
+    /* ── Chat bubbles ───────────────────────────────────── */
+    .chat-demo { display: flex; flex-direction: column; gap: 10px; padding: 20px; background: #0B1218; border-radius: 12px; }
+    .chat-row { display: flex; }
+    .chat-row.user { justify-content: flex-end; }
+    .chat-row.agent { justify-content: flex-start; }
+    .bubble {
+      max-width: 75%;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+    }
+    .bubble-user  { background: #005C4B; color: #E9EDEF; border-bottom-right-radius: 3px; }
+    .bubble-agent { background: #1F2C34; color: #E9EDEF; border-bottom-left-radius: 3px; }
+    .bubble-label { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--txt-3); margin-bottom: 4px; }
+
+    /* ── Score bar ──────────────────────────────────────── */
+    .score-bar-wrap { margin: 6px 0 0; }
+    .score-bar-track { background: var(--bg-hover); border-radius: 4px; height: 8px; overflow: hidden; }
+    .score-bar-fill  { height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--gold), var(--gold-l)); transition: width .6s ease; }
+    .score-pts {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--gold);
+      text-align: right;
+      margin-top: 3px;
+    }
+
+    /* ── Category cards ─────────────────────────────────── */
+    .cat-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    @media (max-width: 680px) { .cat-cards { grid-template-columns: 1fr; } }
+    .cat-card {
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      padding: 28px 24px;
+      background: var(--bg-card);
+      border-top-width: 3px;
+    }
+    .cat-card.hot  { border-top-color: var(--hot); }
+    .cat-card.warm { border-top-color: var(--warm); }
+    .cat-card.cold { border-top-color: var(--cold); }
+    .cat-emoji { font-size: 28px; margin-bottom: 10px; display: block; }
+    .cat-title { font-size: 18px; font-weight: 700; margin-bottom: 4px; }
+    .cat-card.hot  .cat-title { color: var(--hot); }
+    .cat-card.warm .cat-title { color: var(--warm); }
+    .cat-card.cold .cat-title { color: var(--cold); }
+    .cat-range { font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--txt-3); margin-bottom: 12px; }
+    .cat-card p { font-size: 13px; color: var(--txt-2); margin-bottom: 8px; }
+    .cat-card p:last-child { margin-bottom: 0; }
+    .cat-action {
+      margin-top: 14px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      font-family: 'IBM Plex Mono', monospace;
+    }
+    .cat-card.hot  .cat-action { background: rgba(201,162,39,.12); color: var(--hot); }
+    .cat-card.warm .cat-action { background: rgba(0,201,177,.10);  color: var(--warm); }
+    .cat-card.cold .cat-action { background: rgba(107,104,168,.12); color: var(--cold); }
+
+    /* ── Before/After ───────────────────────────────────── */
+    .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 600px) { .compare { grid-template-columns: 1fr; } }
+    .compare-col {
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+    .compare-header {
+      padding: 14px 20px;
+      font-weight: 700;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .compare-col.before .compare-header { background: rgba(224,82,82,.12); color: var(--danger); }
+    .compare-col.after  .compare-header { background: rgba(62,214,138,.10); color: var(--ok); }
+    .compare-body { padding: 16px 20px; background: var(--bg-card); }
+    .compare-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 13.5px;
+      color: var(--txt-2);
+    }
+    .compare-item:last-child { border-bottom: none; }
+    .compare-icon { flex-shrink: 0; margin-top: 2px; }
+
+    /* ── Email preview ──────────────────────────────────── */
+    .email-preview {
+      background: #111320;
+      border: 1px solid #1C1F2E;
+      border-radius: 12px;
+      overflow: hidden;
+      max-width: 520px;
+      margin: 0 auto;
+      font-size: 13px;
+    }
+    .email-subject {
+      background: #0D0F18;
+      padding: 12px 20px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      color: var(--txt-2);
+      border-bottom: 1px solid #1C1F2E;
+    }
+    .email-header-band {
+      background: #0D0F18;
+      border-bottom: 2px solid #C9A227;
+      padding: 20px;
+      text-align: center;
+    }
+    .email-header-band .eyebrow { font-size: 10px; color: rgba(201,162,39,.85); letter-spacing: 2px; text-transform: uppercase; font-family: 'IBM Plex Mono', monospace; }
+    .email-header-band h3 { font-size: 22px; color: #EDE9E0; margin: 6px 0 4px; }
+    .email-header-band .score-line { font-family: 'IBM Plex Mono', monospace; color: #C9A227; font-size: 16px; font-weight: 700; }
+    .email-contact { background: #0D0F18; padding: 12px 20px; text-align: center; }
+    .email-contact .name { color: #EDE9E0; font-weight: 600; font-size: 15px; }
+    .email-phone { display: inline-block; margin-top: 6px; padding: 3px 12px; background: rgba(201,162,39,.15); border-radius: 20px; color: #C9A227; font-family: 'IBM Plex Mono', monospace; font-size: 12px; }
+    .email-row { display: flex; border-bottom: 1px solid #1C1F2E; }
+    .email-row .lbl { background: #0D0F18; padding: 9px 14px; color: #8A87A0; font-family: 'IBM Plex Mono', monospace; font-size: 11px; text-transform: uppercase; width: 130px; flex-shrink: 0; }
+    .email-row .val { padding: 9px 14px; color: #EDE9E0; font-size: 13px; }
+    .email-cta { padding: 16px 20px; }
+    .email-cta a { display: block; text-align: center; background: #25d366; color: #fff; padding: 11px; border-radius: 8px; text-decoration: none; font-weight: 700; font-size: 14px; }
+    .email-footer { padding: 12px 20px; text-align: center; border-top: 1px solid #1C1F2E; }
+    .email-footer p { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #454260; margin: 0; }
+
+    /* ── WhatsApp bubble ────────────────────────────────── */
+    .wa-preview {
+      background: #0B1218;
+      border-radius: 12px;
+      padding: 20px;
+      max-width: 420px;
+      margin: 0 auto;
+    }
+    .wa-bubble {
+      background: #005C4B;
+      color: #E9EDEF;
+      border-radius: 12px 12px 3px 12px;
+      padding: 12px 16px;
+      font-size: 13.5px;
+      line-height: 1.6;
+      white-space: pre-line;
+    }
+    .wa-time { text-align: right; font-size: 10px; color: rgba(233,237,239,.5); margin-top: 6px; font-family: 'IBM Plex Mono', monospace; }
+
+    /* ── Portada ────────────────────────────────────────── */
+    .cover {
+      min-height: 480px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 80px 24px 64px;
+      position: relative;
+      border-bottom: 1px solid var(--border);
+    }
+    .cover::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 70% 50% at 50% 0%, rgba(201,162,39,.07), transparent);
+      pointer-events: none;
+    }
+    .cover-logo { margin-bottom: 32px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .cover-logo svg { color: var(--gold); }
+    .cover-wordmark {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+    .cover-wordmark .brand { font-size: 36px; font-weight: 700; letter-spacing: 6px; color: var(--gold); }
+    .cover-wordmark .by    { font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; letter-spacing: 3px; color: var(--txt-3); text-transform: uppercase; }
+    .cover-title {
+      font-size: clamp(24px, 5vw, 40px);
+      font-weight: 700;
+      color: var(--txt-1);
+      line-height: 1.2;
+      margin-bottom: 16px;
+      max-width: 700px;
+    }
+    .cover-sub {
+      font-size: 16px;
+      color: var(--txt-2);
+      max-width: 540px;
+      margin-bottom: 32px;
+    }
+    .cover-divider {
+      width: 80px;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      margin-bottom: 24px;
+    }
+    .cover-meta {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      color: var(--txt-3);
+      letter-spacing: 1px;
+    }
+
+    /* ── Índice ─────────────────────────────────────────── */
+    .toc { list-style: none; }
+    .toc li {
+      border-bottom: 1px solid var(--border);
+    }
+    .toc li:last-child { border-bottom: none; }
+    .toc a {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 20px;
+      text-decoration: none;
+      color: var(--txt-2);
+      font-size: 14px;
+      transition: all .15s;
+    }
+    .toc a:hover { background: var(--bg-hover); color: var(--txt-1); padding-left: 28px; }
+    .toc-num {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      color: var(--gold);
+      font-weight: 600;
+      min-width: 28px;
+    }
+    .toc-arrow { margin-left: auto; color: var(--txt-3); font-size: 12px; }
+
+    /* ── Highlight box ──────────────────────────────────── */
+    .highlight-box {
+      background: var(--gold-dim);
+      border-left: 3px solid var(--gold);
+      border-radius: 6px;
+      padding: 14px 18px;
+      margin: 20px 0;
+      font-size: 14px;
+      color: var(--txt-1);
+    }
+
+    /* ── Panel features ─────────────────────────────────── */
+    .panel-feature {
+      display: flex;
+      gap: 20px;
+      align-items: flex-start;
+      padding: 20px 24px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+    .panel-feature-icon { font-size: 28px; flex-shrink: 0; }
+    .panel-feature h4 { font-size: 16px; color: var(--txt-1); margin-bottom: 6px; }
+    .panel-feature p  { font-size: 13px; color: var(--txt-2); margin: 0; }
+
+    /* ── Animations ─────────────────────────────────────── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Print ──────────────────────────────────────────── */
+    @media print {
+      :root {
+        --bg: #ffffff; --bg-card: #f5f5f5; --bg-section: #eeeeee;
+        --bg-hover: #e8e8e8; --border: #dddddd; --txt-1: #111111;
+        --txt-2: #444444; --txt-3: #888888; --gold: #7A4D00;
+      }
+      body { background: #fff; }
+      .cover::before { display: none; }
+      section { page-break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+<div class="doc-wrap">
+
+  <!-- ══════════════════════════════════════════════════ -->
+  <!-- PORTADA                                           -->
+  <!-- ══════════════════════════════════════════════════ -->
+  <div class="cover">
+    <div class="cover-logo">
+      <svg width="72" height="72" viewBox="0 0 22 22" fill="none" aria-label="Logo Auris">
+        <path d="M3 3.5h16l-6 7.5v7l-4-1.5V11L3 3.5z"
+              stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+      </svg>
+      <div class="cover-wordmark">
+        <span class="brand">AURIS</span>
+        <span class="by">BY SSI</span>
+      </div>
+    </div>
+    <div class="cover-divider"></div>
+    <h1 class="cover-title">Informe de Funcionamiento del Agente Inteligente</h1>
+    <p class="cover-sub">Sistema de Cualificación Automática de Leads para Inmobiliarias — Guía explicativa para equipos comerciales y de gestión</p>
+    <div class="cover-divider"></div>
+    <p class="cover-meta" id="cover-date">Documento de uso interno</p>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════ -->
+  <!-- ÍNDICE                                            -->
+  <!-- ══════════════════════════════════════════════════ -->
+  <section id="indice">
+    <span class="section-label">Contenido</span>
+    <h2 class="section-title">Índice del documento</h2>
+    <div class="tbl-wrap">
+      <ul class="toc">
+        <li><a href="#que-es"><span class="toc-num">01</span> ¿Qué es Auris?<span class="toc-arrow">→</span></a></li>
+        <li><a href="#problema"><span class="toc-num">02</span> El problema que resuelve<span class="toc-arrow">→</span></a></li>
+        <li><a href="#flujo"><span class="toc-num">03</span> ¿Cómo funciona? — Flujo paso a paso<span class="toc-arrow">→</span></a></li>
+        <li><a href="#conversacion"><span class="toc-num">04</span> El asistente inteligente — Cómo conversa<span class="toc-arrow">→</span></a></li>
+        <li><a href="#puntuacion"><span class="toc-num">05</span> El sistema de puntuación de leads<span class="toc-arrow">→</span></a></li>
+        <li><a href="#categorias"><span class="toc-num">06</span> Tipos de lead: HOT, WARM y COLD<span class="toc-arrow">→</span></a></li>
+        <li><a href="#catalogo"><span class="toc-num">07</span> El catálogo de propiedades<span class="toc-arrow">→</span></a></li>
+        <li><a href="#notificaciones"><span class="toc-num">08</span> Las notificaciones al asesor<span class="toc-arrow">→</span></a></li>
+        <li><a href="#panel"><span class="toc-num">09</span> El panel de administración<span class="toc-arrow">→</span></a></li>
+        <li><a href="#datos"><span class="toc-num">10</span> Información que se recopila<span class="toc-arrow">→</span></a></li>
+        <li><a href="#beneficios"><span class="toc-num">11</span> Resumen de beneficios<span class="toc-arrow">→</span></a></li>
+      </ul>
+    </div>
+  </section>
+
+</div><!-- /doc-wrap part 1 -->
+
+<div class="doc-wrap">
+
+  <!-- ══════════════════════════════════════════════════ -->
+  <!-- 01 — QUÉ ES AURIS                                 -->
+  <!-- ══════════════════════════════════════════════════ -->
+  <section id="que-es">
+    <span class="section-label">Sección 01</span>
+    <h2 class="section-title">¿Qué es Auris?</h2>
+    <p class="section-subtitle">Un asistente virtual inteligente que trabaja por vos las 24 horas, todos los días del año.</p>
+
+    <p><strong>Auris</strong> es un agente de inteligencia artificial diseñado específicamente para inmobiliarias. Funciona dentro de <strong>WhatsApp</strong> — la misma aplicación que usan a diario tus clientes — y se encarga de atender, conversar y calificar a cada persona que se interesa por una propiedad.</p>
+
+    <p>Mientras el asesor humano duerme, está en reunión o atendiendo a otro cliente, Auris responde en segundos, hace las preguntas correctas y determina automáticamente qué tan interesado y listo para comprar o alquilar está cada interesado.</p>
+
+    <p>Cuando detecta a alguien con alta intención de compra, le avisa al asesor de forma inmediata. El resto lo agrupa en resúmenes diarios o semanales para no saturar de notificaciones.</p>
+
+    <div class="highlight-box">
+      💡 <strong>En simple:</strong> Auris es como tener un recepcionista experto disponible las 24 horas, que además sabe cuáles son los clientes más valiosos y te los marca primero.
+    </div>
+
+    <div class="card-grid card-grid-3" style="margin-top:32px;">
+      <div class="benefit-card">
+        <span class="benefit-icon">🕐</span>
+        <div class="benefit-title">Disponible 24/7</div>
+        <p class="benefit-desc">Responde en segundos, incluso a la madrugada, los fines de semana y feriados. Ningún lead se pierde por falta de atención.</p>
+      </div>
+      <div class="benefit-card">
+        <span class="benefit-icon">🎯</span>
+        <div class="benefit-title">Calificación automática</div>
+        <p class="benefit-desc">Identifica de forma natural el presupuesto, la zona, el plazo y la intención de cada interesado sin que parezca un formulario.</p>
+      </div>
+      <div class="benefit-card">
+        <span class="benefit-icon">⚡</span>
+        <div class="benefit-title">Alertas instantáneas</div>
+        <p class="benefit-desc">Cuando detecta un comprador listo para actuar, avisa al asesor por WhatsApp y por email en el mismo momento.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════ -->
+  <!-- 02 — EL PROBLEMA QUE RESUELVE                     -->
+  <!-- ══════════════════════════════════════════════════ -->
+  <section id="problema">
+    <span class="section-label">Sección 02</span>
+    <h2 class="section-title">El problema que resuelve</h2>
+    <p class="section-subtitle">Así era la realidad de muchas inmobiliarias antes de contar con un asistente inteligente.</p>
+
+    <div class="compare">
+      <div class="compare-col before">
+        <div class="compare-header">❌ Sin Auris</div>
+        <div class="compare-body">
+          <div class="compare-item"><span class="compare-icon">😓</span> El asesor responde cada consulta de forma manual, una por una</div>
+          <div class="compare-item"><span class="compare-icon">😴</span> Los mensajes de noche o fin de semana quedan sin respuesta por horas</div>
+          <div class="compare-item"><span class="compare-icon">🔀</span> No hay forma de saber cuáles consultas son urgentes y cuáles pueden esperar</div>
+          <div class="compare-item"><span class="compare-icon">📉</span> Leads valiosos se enfrían o van a la competencia mientras esperan</div>
+          <div class="compare-item"><span class="compare-icon">📋</span> La información de cada interesado se pierde o queda dispersa en chats</div>
+          <div class="compare-item"><span class="compare-icon">⏳</span> El asesor pierde tiempo con personas que no tienen intención real de compra</div>
+        </div>
+      </div>
+      <div class="compare-col after">
+        <div class="compare-header">✅ Con Auris</div>
+        <div class="compare-body">
+          <div class="compare-item"><span class="compare-icon">🤖</span> Auris atiende todas las consultas al mismo tiempo, sin demoras</div>
+          <div class="compare-item"><span class="compare-icon">⚡</span> Responde en segundos a cualquier hora, cualquier día del año</div>
+          <div class="compare-item"><span class="compare-icon">🏆</span> Clasifica automáticamente quién está listo para comprar y quién no</div>
+          <div class="compare-item"><span class="compare-icon">🔔</span> Alerta al asesor al instante cuando detecta un prospecto de alto valor</div>
+          <div class="compare-item"><span class="compare-icon">🗂️</span> Toda la información queda organizada y disponible en el panel</div>
+          <div class="compare-item"><span class="compare-icon">🎯</span> El asesor solo invierte tiempo en quienes realmente van a cerrar</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════ -->
+  <!-- 03 — CÓMO FUNCIONA                                -->
+  <!-- ══════════════════════════════════════════════════ -->
+  <section id="flujo">
+    <span class="section-label">Sección 03</span>
+    <h2 class="section-title">¿Cómo funciona?</h2>
+    <p class="section-subtitle">Todo el proceso ocurre de forma automática, en segundos, sin que nadie tenga que intervenir.</p>
+
+    <div class="flow">
+      <div class="flow-step">
+        <div class="flow-dot">1</div>
+        <div class="flow-body">
+          <h4>👤 El interesado escribe por WhatsApp</h4>
+          <p>Una persona ve un aviso, escucha de la inmobiliaria o simplemente curiosea. Manda un mensaje al número de WhatsApp de la agencia.</p>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-dot">2</div>
+        <div class="flow-body">
+          <h4>📨 El mensaje llega a Auris en tiempo real</h4>
+          <p>El sistema recibe el mensaje al instante. No importa si son las 3 AM o domingo al mediodía — siempre está activo.</p>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-dot">3</div>
+        <div class="flow-body">
+          <h4>🤖 La inteligencia artificial analiza y responde</h4>
+          <p>Auris lee el mensaje, revisa el historial de la conversación anterior (si existe) y genera una respuesta natural y personalizada. Al mismo tiempo, busca propiedades del catálogo que puedan interesarle.</p>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-dot">4</div>
+        <div class="flow-body">
+          <h4>📋 Se recopila información de forma conversacional</h4>
+          <p>Sin que el usuario lo note, Auris va descubriendo datos clave: ¿quiere comprar o alquilar? ¿Cuánto puede gastar? ¿Qué zona prefiere? ¿Para cuándo lo necesita?</p>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-dot">5</div>
+        <div class="flow-body">
+          <h4>🏆 El sistema puntúa al lead automáticamente</h4>
+          <p>Una vez que tiene suficiente información, Auris calcula una puntuación del 1 al 10 según qué tan preparado y urgente está el interesado. A más puntos, más prioritario.</p>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-dot">6</div>
+        <div class="flow-body">
+          <h4>🔔 Se notifica al asesor según la prioridad</h4>
+          <p>Si el lead es HOT (8–10 puntos): alerta inmediata por WhatsApp y email. Si es WARM o COLD: se incluye en el resumen diario o semanal para no generar ruido innecesario.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="highlight-box" style="margin-top:32px;">
+      ⏱️ <strong>Todo este proceso toma menos de 3 segundos</strong> desde que el interesado envía su mensaje hasta que Auris responde.
+    </div>
+  </section>
+
+</div><!-- /doc-wrap part 2 -->
+
+<div class="doc-wrap">
+
+  <!-- ══════════════════════════════════════════════════ -->
+  <!-- 04 — CÓMO CONVERSA                                -->
+  <!-- ══════════════════════════════════════════════════ -->
+  <section id="conversacion">
+    <span class="section-label">Sección 04</span>
+    <h2 class="section-title">El asistente inteligente — Cómo conversa</h2>
+    <p class="section-subtitle">Auris habla como una persona real. No como un robot, no como un formulario.</p>
+
+    <p>La gran diferencia de Auris frente a los chatbots tradicionales es que <strong>no hace preguntas una tras otra como un cuestionario</strong>. En cambio, conversa de forma natural, muestra las propiedades disponibles primero y va descubriendo la información importante a lo largo de la charla.</p>
+
+    <p>Sigue siempre estas reglas:</p>
+    <div class="card-grid card-grid-2" style="margin:20px 0 32px;">
+      <div class="card" style="padding:18px 22px;">
+        <div style="font-size:20px;margin-bottom:8px;">💬</div>
+        <strong>Una pregunta a la vez</strong>
+        <p style="margin-top:6px;font-size:13px;">Nunca bombardea al usuario con múltiples preguntas seguidas. Siempre espera la respuesta antes de preguntar algo nuevo.</p>
+      </div>
+      <div class="card" style="padding:18px 22px;">
+        <div style="font-size:20px;margin-bottom:8px;">🏘️</div>
+        <strong>Muestra propiedades primero</strong>
+        <p style="margin-top:6px;font-size:13px;">Si el usuario pide ver opciones, Auris las muestra de inmediato — sin pedir datos antes. Califica mientras muestra.</p>
+      </div>
+      <div class="card" style="padding:18px 22px;">
+        <div style="font-size:20px;margin-bottom:8px;">🌡️</div>
+        <strong>Adapta su tono</strong>
+        <p style="margin-top:6px;font-size:13px;">Si el usuario escribe informal, Auris es informal. Si escribe formal, Auris se pone formal. Habla en el idioma del cliente.</p>
+      </div>
+      <div class="card" style="padding:18px 22px;">
+        <div style="font-size:20px;margin-bottom:8px;">🔒</div>
+        <strong>No inventa información</strong>
+        <p style="margin-top:6px;font-size:13px;">Solo habla de propiedades reales del catálogo activo. Si algo no está disponible, lo dice con honestidad.</p>
+      </div>
+    </div>
+
+    <p style="margin-bottom:16px;"><strong>Ejemplo real de conversación:</strong></p>
+    <div class="chat-demo">
+      <div class="chat-row user">
+        <div>
+          <div class="bubble-label" style="text-align:right;">Cliente</div>
+          <div class="bubble bubble-user">Hola, me interesa saber qué departamentos tienen disponibles para comprar</div>
+        </div>
+      </div>
+      <div class="chat-row agent">
+        <div>
+          <div class="bubble-label">Auris</div>
+          <div class="bubble bubble-agent">¡Hola! Con gusto te muestro lo que tenemos 😊
+
+Departamentos disponibles para compra:
+• *Capital – Centro* | $95.000 | 2 amb. | 58 m²
+• *Capital – Trinidad* | $88.000 | 2 amb. | 65 m²
+• *Chimbas – Los Sauces* | $55.000 | 1 amb. | 38 m²
+
+¿Hay alguna zona o rango de precio que prefieras?</div>
+        </div>
+      </div>
+      <div class="chat-row user">
+        <div>
+          <div class="bubble-label" style="text-align:right;">Cliente</div>
+          <div class="bubble bubble-user">Zona norte, hasta $100.000</div>
+        </div>
+      </div>
+      <div class="chat-row agent">
+        <div>
+          <div class="bubble-label">Auris</div>
+          <div class="bubble bubble-agent">Perfecto. Dentro de ese presupuesto en zona norte tenemos opciones interesantes. ¿Para cuándo estás pensando mudarte aproximadamente?</div>
+        </div>
+      </div>
+      <div class="chat-row user">
+        <div>
+          <div class="bubble-label" style="text-align:right;">Cliente</div>
+          <div class="bubble bubble-user">En los próximos 2 meses</div>
+        </div>
+      </div>
+      <div class="chat-row agent">
+        <div>
+          <div class="bubble-label">Auris</div>
+          <div class="bubble bubble-agent">Bien, plazo corto. ¿Tenés preaprobación bancaria o vas a necesitar financiamiento?</div>
+        </div>
+      </div>
+      <div class="chat-row user">
+        <div>
+          <div class="bubble-label" style="text-align:right;">Cliente</div>
+          <div class="bubble bubble-user">Sí, ya tengo la preaprobación del banco</div>
+        </div>
+      </div>
+      <div class="chat-row agent">
+        <div>
+          <div class="bubble-label">Auris</div>
+          <div class="bubble bubble-agent">¡Excelente! Con preaprobación y ese plazo estás en muy buena posición. Un asesor especializado va a contactarte en breve para mostrarte las opciones que mejor se ajustan a lo que buscás 🏠</div>
+        </div>
+      </div>
+    </div>
+    <p style="margin-top:12px;font-size:12px;color:var(--txt-3);text-align:center;">En este punto Auris ya calificó al lead como HOT y notificó al asesor.</p>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════ -->
+  <!-- 05 — SISTEMA DE PUNTUACIÓN                        -->
+  <!-- ══════════════════════════════════════════════════ -->
+  <section id="puntuacion">
+    <span class="section-label">Sección 05</span>
+    <h2 class="section-title">El sistema de puntuación</h2>
+    <p class="section-subtitle">¿Cómo decide Auris quién es un lead importante? Con una puntuación del 1 al 10.</p>
+
+    <p>Cada respuesta que da el interesado suma puntos según su relevancia. Los factores más importantes son <strong>el plazo</strong> (cuándo quiere moverse) y la <strong>preaprobación bancaria</strong> (si ya tiene financiamiento listo), porque indican intención real de compra.</p>
+
+    <div class="tbl-wrap" style="margin:28px 0;">
+      <table>
+        <thead>
+          <tr>
+            <th>Factor</th>
+            <th>Condición</th>
+            <th style="text-align:center;">Puntos</th>
+            <th>Barra de impacto</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Presupuesto</strong></td>
+            <td>Mencionó un valor de referencia</td>
+            <td style="text-align:center;font-family:'IBM Plex Mono',monospace;color:var(--gold);">+2</td>
+            <td><div class="score-bar-track"><div class="score-bar-fill" style="width:20%"></div></div></td>
+          </tr>
+          <tr>
+            <td><strong>Zona / Barrio</strong></td>
+            <td>Indicó dónde quiere la propiedad</td>
+            <td style="text-align:center;font-family:'IBM Plex Mono',monospace;color:var(--gold);">+2</td>
+            <td><div class="score-bar-track"><div class="score-bar-fill" style="width:20%"></div></div></td>
+          </tr>
+          <tr>
+            <td><strong>Plazo</strong></td>
+            <td>Quiere mudarse de forma inmediata</td>
+            <td style="text-align:center;font-family:'IBM Plex Mono',monospace;color:var(--gold);">+3</td>
+            <td><div class="score-bar-track"><div class="score-bar-fill" style="width:30%"></div></div></td>
+          </tr>
+          <tr>
+            <td><strong>Plazo</strong></td>
+            <td>Quiere mudarse en 1 a 3 meses</td>
+            <td style="text-align:center;font-family:'IBM Plex Mono',monospace;color:var(--gold);">+2</td>
+            <td><div class="score-bar-track"><div class="score-bar-fill" style="width:20%"></div></div></td>
+          </tr>
+          <tr>
+            <td><strong>Plazo</strong></td>
+            <td>Quiere mudarse en 3 a 6 meses</td>
+            <td style="text-align:center;font-family:'IBM Plex Mono',monospace;color:var(--gold);">+1</td>
+            <td><div class="score-bar-track"><div class="score-bar-fill" style="width:10%"></div></div></td>
+          </tr>
+          <tr>
+            <td><strong>Preaprobación</strong></td>
+            <td>Tiene preaprobación bancaria</td>
+            <td style="text-align:center;font-family:'IBM Plex Mono',monospace;color:var(--gold);">+3</td>
+            <td><div class="score-bar-track"><div class="score-bar-fill" style="width:30%"></div></div></td>
+          </tr>
+          <tr>
+            <td><strong>Preaprobación</strong></td>
+            <td>No tiene preaprobación aún</td>
+            <td style="text-align:center;font-family:'IBM Plex Mono',monospace;color:var(--gold);">+1</td>
+            <td><div class="score-bar-track"><div class="score-bar-fill" style="width:10%"></div></div></td>
+          </tr>
+          <tr style="background:var(--bg-hover);">
+            <td colspan="2"><strong>Puntuación máxima posible</strong></td>
+            <td style="text-align:center;font-family:'IBM Plex Mono',monospace;color:var(--gold);font-size:18px;font-weight:700;">10</td>
+            <td><div class="score-bar-track"><div class="score-bar-fill" style="width:100%"></div></div></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="highlight-box">
+      📌 <strong>Ejemplo:</strong> Una persona que quiere comprar de forma inmediata y ya tiene preaprobación bancaria obtiene al menos 8 puntos — eso la convierte en un lead HOT aunque todavía no haya dicho en qué zona ni cuánto puede gastar.
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════ -->
+  <!-- 06 — CATEGORÍAS HOT / WARM / COLD                 -->
+  <!-- ══════════════════════════════════════════════════ -->
+  <section id="categorias">
+    <span class="section-label">Sección 06</span>
+    <h2 class="section-title">Tipos de lead: HOT, WARM y COLD</h2>
+    <p class="section-subtitle">Según la puntuación obtenida, cada interesado cae en una de estas tres categorías.</p>
+
+    <div class="cat-cards">
+      <div class="cat-card hot">
+        <span class="cat-emoji">🔥</span>
+        <div class="cat-title">HOT</div>
+        <div class="cat-range">8 – 10 puntos</div>
+        <p>Comprador o inquilino con <strong>alta intención</strong> y situación lista para avanzar. Quiere moverse pronto y en muchos casos ya tiene financiamiento.</p>
+        <p>Son los leads más valiosos — cada hora sin contactarlos es una oportunidad que se enfría.</p>
+        <div class="cat-action">⚡ Alerta inmediata — WhatsApp + Email al asesor</div>
+      </div>
+      <div class="cat-card warm">
+        <span class="cat-emoji">🌡️</span>
+        <div class="cat-title">WARM</div>
+        <div class="cat-range">5 – 7 puntos</div>
+        <p>Interesado <strong>con intención real</strong> pero que aún está en etapa de evaluación. Tiene presupuesto o plazo definido, pero no ambos con urgencia.</p>
+        <p>Merecen seguimiento, pero no con la misma urgencia que los HOT.</p>
+        <div class="cat-action">📋 Resumen diario a las 8:00 AM</div>
+      </div>
+      <div class="cat-card cold">
+        <span class="cat-emoji">❄️</span>
+        <div class="cat-title">COLD</div>
+        <div class="cat-range">1 – 4 puntos</div>
+        <p>Persona que <strong>curiosea o está en etapa muy temprana</strong>. Aún no tiene claro cuánto puede gastar ni cuándo necesita mudarse.</p>
+        <p>No deben ignorarse — pueden calentarse con el tiempo. Auris los guarda para el resumen semanal.</p>
+        <div class="cat-action">📅 Resumen semanal — lunes a las 8:00 AM</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════ -->
+  <!-- 07 — EL CATÁLOGO DE PROPIEDADES                   -->
+  <!-- ══════════════════════════════════════════════════ -->
+  <section id="catalogo">
+    <span class="section-label">Sección 07</span>
+    <h2 class="section-title">El catálogo de propiedades</h2>
+    <p class="section-subtitle">Auris siempre muestra información real y actualizada — lo que el asesor cargó.</p>
+
+    <p>El asesor o administrador puede subir el catálogo de propiedades en cualquier formato: desde una planilla de Excel hasta un archivo de texto. <strong>No necesita conocimientos técnicos</strong> — simplemente arrastra el archivo al panel y el sistema lo interpreta automáticamente.</p>
+
+    <p>Formatos aceptados:</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin:12px 0 24px;">
+      <span class="badge badge-fmt">📊 CSV</span>
+      <span class="badge badge-fmt">📗 Excel (XLSX)</span>
+      <span class="badge badge-fmt">📄 JSON</span>
+      <span class="badge badge-fmt">📝 TXT</span>
+    </div>
+
+    <p>Una vez cargado el catálogo, Auris lo usa en cada conversación de forma inteligente:</p>
+
+    <div class="card-grid card-grid-2" style="margin-top:16px;">
+      <div class="card" style="padding:20px 22px;">
+        <div style="font-size:20px;margin-bottom:8px;">🔍</div>
+        <strong>Filtra según el interesado</strong>
+        <p style="margin-top:6px;font-size:13px;">Si el cliente busca un departamento hasta $100.000, Auris solo muestra departamentos en ese rango (con una tolerancia del 20%). No lo abruma con propiedades irrelevantes.</p>
+      </div>
+      <div class="card" style="padding:20px 22px;">
+        <div style="font-size:20px;margin-bottom:8px;">🔄</div>
+        <strong>Siempre actualizado</strong>
+        <p style="margin-top:6px;font-size:13px;">Al subir un nuevo archivo, el catálogo anterior se reemplaza automáticamente. Auris siempre habla del stock real disponible en ese momento.</p>
+      </div>
+      <div class="card" style="padding:20px 22px;">
+        <div style="font-size:20px;margin-bottom:8px;">✅</div>
+        <strong>Propiedades activas/inactivas</strong>
+        <p style="margin-top:6px;font-size:13px;">Cada propiedad puede marcarse como disponible o no disponible desde el panel. Auris solo muestra las disponibles en sus respuestas.</p>
+      </div>
+      <div class="card" style="padding:20px 22px;">
+        <div style="font-size:20px;margin-bottom:8px;">🔒</div>
+        <strong>Sin inventar datos</strong>
+        <p style="margin-top:6px;font-size:13px;">Auris jamás inventa precios, características ni propiedades. Si algo no está en el catálogo, lo dice honestamente y sigue calificando al cliente.</p>
+      </div>
+    </div>
+  </section>
+
+</div><!-- /doc-wrap part 3 -->
+
+<div class="doc-wrap">
+
+  <!-- ══════════════════════════════════════════════════ -->
+  <!-- 08 — NOTIFICACIONES AL ASESOR                     -->
+  <!-- ══════════════════════════════════════════════════ -->
+  <section id="notificaciones">
+    <span class="section-label">Sección 08</span>
+    <h2 class="section-title">Las notificaciones al asesor</h2>
+    <p class="section-subtitle">Auris avisa cuando importa, cómo importa y sin saturar.</p>
+
+    <div class="card-grid card-grid-2" style="margin-bottom:36px;">
+      <div>
+        <h3 style="font-size:17px;color:var(--txt-1);margin-bottom:18px;">📧 Email — Lead HOT</h3>
+        <div class="email-preview">
+          <div class="email-subject">📥 Asunto: 🔥 Lead HOT | Score 9/10 — María González</div>
+          <div class="email-header-band">
+            <div class="eyebrow">Nuevo lead calificado</div>
+            <h3>🔥 Lead HOT</h3>
+            <div class="score-line">Score 9/10</div>
+          </div>
+          <div class="email-contact">
+            <div class="name">María González</div>
+            <span class="email-phone">📱 +54 9 264 400 0000</span>
+          </div>
+          <div class="email-row"><div class="lbl">Intención</div><div class="val">Comprar</div></div>
+          <div class="email-row"><div class="lbl">Tipo</div><div class="val">Departamento</div></div>
+          <div class="email-row"><div class="lbl">Presupuesto</div><div class="val">$80.000 – $110.000</div></div>
+          <div class="email-row"><div class="lbl">Zona</div><div class="val">Capital – Centro</div></div>
+          <div class="email-row"><div class="lbl">Plazo</div><div class="val">Inmediato</div></div>
+          <div class="email-row"><div class="lbl">Preaprobación</div><div class="val">Sí ✅</div></div>
+          <div class="email-cta"><a href="#">💬 Contactar por WhatsApp</a></div>
+          <div class="email-footer"><p>Inmobiliaria Demo · Auris · Notificación automática</p></div>
+        </div>
+      </div>
+
+      <div>
+        <h3 style="font-size:17px;color:var(--txt-1);margin-bottom:18px;">💬 WhatsApp al asesor</h3>
+        <div class="wa-preview">
+          <div class="wa-bubble">🔥 *LEAD HOT — Score 9/10*
+
+👤 *Nombre:* María González
+📱 *WhatsApp:* +54 9 264 400 0000
+🎯 *Intención:* Comprar
+🏠 *Tipo:* Departamento
+💰 *Presupuesto:* $80.000 – $110.000
+📍 *Zona:* Capital – Centro
+⏰ *Plazo:* Inmediato
+🏦 *Preaprobación:* Sí</div>
+          <div class="wa-time">18:24 ✓✓</div>
+        </div>
+        <div style="margin-top:24px;">
+          <div class="highlight-box">
+            📅 <strong>Resumen diario (WARM):</strong> Cada mañana a las 8:00 AM el asesor recibe un mensaje de WhatsApp con todos los leads WARM del día anterior agrupados.
+          </div>
+          <div class="highlight-box" style="margin-top:12px;">
+            📆 <strong>Resumen semanal (COLD):</strong> Cada lunes a las 8:00 AM llega el listado de leads COLD de la semana, para no perderlos de vista.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════ -->
+  <!-- 09 — PANEL DE ADMINISTRACIÓN                      -->
+  <!-- ══════════════════════════════════════════════════ -->
+  <section id="panel">
+    <span class="section-label">Sección 09</span>
+    <h2 class="section-title">El panel de administración</h2>
+    <p class="section-subtitle">Una página web privada para gestionar el sistema sin necesidad de conocimientos técnicos.</p>
+
+    <p>El panel de administración es accesible desde cualquier dispositivo con internet — computadora, tablet o celular. Se accede con una contraseña y permite controlar todos los aspectos del sistema.</p>
+
+    <div class="card-grid" style="gap:16px;margin-top:28px;">
+      <div class="panel-feature">
+        <div class="panel-feature-icon">📂</div>
+        <div>
+          <h4>Gestión del catálogo</h4>
+          <p>Subí el archivo con las propiedades arrastrándolo a la pantalla. El sistema lo procesa automáticamente. Podés ver qué propiedades están cargadas, marcarlas como disponibles o no disponibles, y ver el historial de catálogos anteriores.</p>
+        </div>
+      </div>
+      <div class="panel-feature">
+        <div class="panel-feature-icon">👥</div>
+        <div>
+          <h4>CRM de leads</h4>
+          <p>Visualizá todos los interesados en una tabla ordenada. Hacé clic en cualquiera para ver la conversación completa, sus datos de calificación, score y categoría. Podés cambiar el estado (contactado, ganado, perdido), agregar notas y exportar todo a Excel.</p>
+        </div>
+      </div>
+      <div class="panel-feature">
+        <div class="panel-feature-icon">🌙</div>
+        <div>
+          <h4>Modo oscuro y claro</h4>
+          <p>El panel viene con dos temas visuales: oscuro (fondo negro profundo) y claro (fondo crema). Se puede cambiar con un botón y la preferencia se guarda para la próxima vez que se ingrese.</p>
+        </div>
+      </div>
+      <div class="panel-feature">
+        <div class="panel-feature-icon">🔒</div>
+        <div>
+          <h4>Acceso seguro</h4>
+          <p>Protegido con contraseña configurable. La sesión dura 7 días. Toda la información se muestra de forma segura, sin riesgo de exposición de datos.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════ -->
+  <!-- 10 — INFORMACIÓN RECOPILADA                       -->
+  <!-- ══════════════════════════════════════════════════ -->
+  <section id="datos">
+    <span class="section-label">Sección 10</span>
+    <h2 class="section-title">Información que se recopila</h2>
+    <p class="section-subtitle">Todo lo que Auris aprende de cada interesado queda guardado y disponible para el asesor.</p>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th>Dato</th><th>Qué es</th><th>Para qué sirve</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Nombre</strong></td><td>Nombre del interesado</td><td>Personalizar la atención del asesor</td></tr>
+          <tr><td><strong>Teléfono</strong></td><td>Número de WhatsApp</td><td>Contacto directo con un clic</td></tr>
+          <tr><td><strong>Intención</strong></td><td>Comprar o alquilar</td><td>Filtrar el catálogo correcto</td></tr>
+          <tr><td><strong>Tipo de propiedad</strong></td><td>Casa, departamento, local, terreno</td><td>Mostrar propiedades relevantes</td></tr>
+          <tr><td><strong>Presupuesto</strong></td><td>Mínimo y máximo disponible</td><td>Calificación + filtro de catálogo</td></tr>
+          <tr><td><strong>Zona / Barrio</strong></td><td>Dónde quiere vivir o invertir</td><td>Calificación + filtro de catálogo</td></tr>
+          <tr><td><strong>Plazo</strong></td><td>Cuándo necesita mudarse</td><td>Factor de puntuación más importante</td></tr>
+          <tr><td><strong>Preaprobación</strong></td><td>Si tiene o no crédito bancario listo</td><td>Indica capacidad real de compra</td></tr>
+          <tr><td><strong>Score</strong></td><td>Puntuación del 1 al 10</td><td>Priorizar la atención del asesor</td></tr>
+          <tr><td><strong>Categoría</strong></td><td>HOT, WARM o COLD</td><td>Define el tipo de notificación</td></tr>
+          <tr><td><strong>Estado</strong></td><td>Calificando, contactado, ganado, perdido…</td><td>Seguimiento del proceso comercial</td></tr>
+          <tr><td><strong>Conversación completa</strong></td><td>Todos los mensajes intercambiados</td><td>El asesor llega informado al contacto</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="highlight-box" style="margin-top:20px;">
+      🔐 <strong>¿Qué NO se guarda?</strong> Datos bancarios, contraseñas, documentos de identidad ni fotos. Auris solo recopila la información necesaria para conectar al interesado con el asesor correcto.
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════ -->
+  <!-- 11 — RESUMEN DE BENEFICIOS                        -->
+  <!-- ══════════════════════════════════════════════════ -->
+  <section id="beneficios">
+    <span class="section-label">Sección 11</span>
+    <h2 class="section-title">Resumen de beneficios</h2>
+    <p class="section-subtitle">Lo que Auris le aporta a una inmobiliaria, en concreto.</p>
+
+    <div class="card-grid card-grid-2">
+      <div class="benefit-card" style="text-align:left;">
+        <span class="benefit-icon">⏰</span>
+        <div class="benefit-title">Atención sin interrupciones</div>
+        <p class="benefit-desc">El negocio nunca cierra. Auris atiende los 365 días del año, incluso cuando el equipo está de vacaciones o fuera de horario.</p>
+      </div>
+      <div class="benefit-card" style="text-align:left;">
+        <span class="benefit-icon">📊</span>
+        <div class="benefit-title">Datos organizados automáticamente</div>
+        <p class="benefit-desc">Cada interesado tiene su ficha completa con toda la conversación y sus datos de calificación. Sin planillas manuales ni información dispersa.</p>
+      </div>
+      <div class="benefit-card" style="text-align:left;">
+        <span class="benefit-icon">🎯</span>
+        <div class="benefit-title">Priorización inteligente</div>
+        <p class="benefit-desc">El asesor sabe siempre a quién llamar primero. Los HOT primero, los WARM después, los COLD cuando haya tiempo.</p>
+      </div>
+      <div class="benefit-card" style="text-align:left;">
+        <span class="benefit-icon">💬</span>
+        <div class="benefit-title">Conversación natural</div>
+        <p class="benefit-desc">Los interesados no sienten que hablan con un bot. La experiencia es fluida, amigable y en el mismo WhatsApp que ya usan.</p>
+      </div>
+      <div class="benefit-card" style="text-align:left;">
+        <span class="benefit-icon">📧</span>
+        <div class="benefit-title">Notificaciones multicanal</div>
+        <p class="benefit-desc">El asesor recibe las alertas por WhatsApp Y por email, con toda la información necesaria para tomar contacto de forma inmediata.</p>
+      </div>
+      <div class="benefit-card" style="text-align:left;">
+        <span class="benefit-icon">🏘️</span>
+        <div class="benefit-title">Catálogo siempre actualizado</div>
+        <p class="benefit-desc">Subir un nuevo catálogo lleva menos de 1 minuto. Auris empieza a usar las nuevas propiedades en la próxima conversación.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════ -->
+  <!-- FOOTER                                            -->
+  <!-- ══════════════════════════════════════════════════ -->
+  <footer style="padding:48px 0 32px;text-align:center;border-top:1px solid var(--border);">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:8px;margin-bottom:20px;">
+      <svg width="32" height="32" viewBox="0 0 22 22" fill="none" style="color:var(--gold);">
+        <path d="M3 3.5h16l-6 7.5v7l-4-1.5V11L3 3.5z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+      </svg>
+      <div style="font-size:18px;font-weight:700;letter-spacing:4px;color:var(--gold);">AURIS</div>
+      <div style="font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:3px;color:var(--txt-3);">BY SSI</div>
+    </div>
+    <p style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--txt-3);letter-spacing:1px;">
+      Documento de uso interno · Todos los derechos reservados
+    </p>
+    <p id="footer-year" style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--txt-3);margin-top:4px;"></p>
+  </footer>
+
+</div><!-- /doc-wrap part 4 -->
+
+<script>
+  // Fecha en portada y footer
+  const now = new Date();
+  const opts = { year: 'numeric', month: 'long', day: 'numeric' };
+  const fecha = now.toLocaleDateString('es-AR', opts);
+  const el = document.getElementById('cover-date');
+  if (el) el.textContent = 'Generado el ' + fecha + ' · Documento de uso interno';
+  const fy = document.getElementById('footer-year');
+  if (fy) fy.textContent = '© ' + now.getFullYear() + ' Auris by SSI';
+</script>
+</body>
+</html>
