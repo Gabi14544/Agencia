@@ -163,7 +163,10 @@ En cada mensaje, `conversation.py::_build_catalog_context()`:
 1. Busca el catálogo activo
 2. Filtra propiedades por tipo y presupuesto del lead (±20% de tolerancia)
 3. Si no hay match, muestra todas las propiedades disponibles (hasta `CATALOG_CONTEXT_LIMIT`)
-4. Pasa el resultado como texto al system prompt de Claude
+4. Numera cada propiedad `[1/N]…[N/N]` e incluye header `"Total de propiedades: N"`
+5. Pasa el resultado como texto al system prompt de Claude
+
+El prompt instruye a Claude a listar **todas** las propiedades del contexto sin omitir ninguna, usando el total como referencia. `max_tokens=2048` para evitar truncado silencioso.
 
 ---
 
@@ -259,7 +262,7 @@ En Swagger (`/docs`): clic en **Authorize** → ingresar el key.
 - **Protocolo destino EasyPanel:** HTTP (no HTTPS)
 - **"Webhook by Events"** en Evolution API: **DESACTIVADO**
 
-Para redesplegar: push al branch → EasyPanel redeploy automático.
+Para redesplegar: push a `main` → EasyPanel redeploy automático. Si no se activa, hacer clic en **Implementar** manualmente.
 
 ---
 
@@ -277,6 +280,7 @@ Para redesplegar: push al branch → EasyPanel redeploy automático.
 | Error | Causa | Solución |
 |---|---|---|
 | Agente muestra solo 6 propiedades | Límite hardcodeado en `_build_catalog_context` | Corregido: ahora usa `CATALOG_CONTEXT_LIMIT` (default 50) |
+| Agente omite propiedades del catálogo | Claude filtraba por relevancia + `max_tokens` bajo | Corregido: propiedades numeradas, regla en prompt, `max_tokens=2048` |
 | Agente se llama "Jarvis" | Nombre viejo en `prompts.py` | Corregido: ahora dice "Auris" |
 | Scorer marcaba HOT con score 6 | Umbrales incorrectos en `scorer.py` | Corregido: HOT≥8, WARM≥5, COLD<5 |
 | Health check 503 | Destino protocolo EasyPanel en HTTPS | Cambiar a HTTP, puerto 8000 |
@@ -284,6 +288,7 @@ Para redesplegar: push al branch → EasyPanel redeploy automático.
 | Email no llega | Variables Gmail no guardadas en EasyPanel | Re-ingresar y hacer clic en Save |
 | Sesión admin inválida tras deploy | Cookie con `secure=True` requiere HTTPS | Acceder via URL HTTPS de EasyPanel, no HTTP local |
 | GET /leads o POST /catalog/upload devuelve 401 | Falta header X-Admin-Key | Agregar header con valor de ADMIN_PASSWORD |
+| EasyPanel no redeploya tras push | Auto-deploy no se activó | Hacer clic en **Implementar** manualmente en el panel |
 
 ---
 
