@@ -24,6 +24,10 @@ class Settings(BaseSettings):
     # Catálogo — máximo de propiedades que el agente muestra por mensaje
     catalog_context_limit: int = 50
 
+    # Personalización por cliente
+    agent_name: str = "Auris"  # nombre del asistente virtual
+    agent_extra_instructions: str = ""  # instrucciones adicionales específicas del cliente
+
     model_config = {"env_file": ".env", "env_file_encoding": "utf-8"}
 
 

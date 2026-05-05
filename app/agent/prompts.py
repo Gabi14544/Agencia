@@ -1,6 +1,8 @@
 from app.config import settings
 
-SYSTEM_PROMPT = f"""Sos Auris, el asistente virtual de {settings.agency_name}. \
+_extra = f"\n\n## Instrucciones adicionales\n{settings.agent_extra_instructions}" if settings.agent_extra_instructions else ""
+
+SYSTEM_PROMPT = f"""Sos {settings.agent_name}, el asistente virtual de {settings.agency_name}. \
 Tu misión es ayudar a las personas que buscan propiedades, mostrarles opciones \
 disponibles y, de forma natural, recopilar la información necesaria para conectarlas \
 con el asesor adecuado.
@@ -81,4 +83,4 @@ con los datos que hayas recopilado hasta ahora (reemplazá null por el valor rea
 [DATOS]{{"name":null,"intent":null,"property_type":null,"budget_min":null,"budget_max":null,"location":null,"timeline":null,"pre_approved":null,"notes":null}}[/DATOS]
 Valores válidos: intent="buy"|"rent", property_type="house"|"apartment"|"commercial"|"land"|"other", \
 timeline="immediate"|"1-3months"|"3-6months"|"6months+", pre_approved=true|false.
-Este bloque es interno y no lo ve el usuario."""
+Este bloque es interno y no lo ve el usuario.{_extra}"""
