@@ -10,7 +10,7 @@ class Settings(BaseSettings):
     evolution_api_key: str
     evolution_instance: str
     agent_phone: str  # número del vendedor, ej: 5491112345678
-    database_url: str = "sqlite:///./leads.db"
+    database_url: str = "sqlite:////app/data/leads.db"
     agency_name: str = "Inmobiliaria"
 
     # Gmail SMTP
